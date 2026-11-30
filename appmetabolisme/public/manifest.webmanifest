@@ -1,0 +1,19 @@
+{
+  "name": "Métabolisme énergétique : réviser avec les annales",
+  "short_name": "Métabo",
+  "description": "Schémas animés pas à pas, QCM d’annales corrigés et quiz vrai/faux pour réviser le métabolisme énergétique.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F5F2",
+  "theme_color": "#F4F5F2",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
