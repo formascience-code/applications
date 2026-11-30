@@ -32,7 +32,7 @@ function N(id, cx, cy, w, label, s, o){
   return r + "</g>";
 }
 /* flèche (two : réversible, double pointe) */
-function L(d, s, o){ o = o || {}; return "<path" + at({"class": el("edge" + (o.two ? " two" : "") + (o.cls ? " " + o.cls : ""), s), d:d, "data-s":sv(s)}) + "/>"; }
+function L(d, s, o){ o = o || {}; return "<path" + at({"class": el("edge" + (o.two ? " two" : "") + (o.cls ? " " + o.cls : ""), s), id:o.id, d:d, "data-s":sv(s)}) + "/>"; }
 /* texte (lignes multiples si tableau) */
 function T(x, y, txt, s, o){
   o = o || {}; var fs = o.fs || 11, lines = [].concat(txt), r = "";
@@ -50,40 +50,65 @@ function NUM(cx, cy, n){ return "<g class=\"num\"><circle" + at({cx:cx, cy:cy, r
 function Z(x, y, w, h, cls, rx){ return "<rect" + at({"class":"zone " + cls, x:x, y:y, width:w, height:h, rx:rx || 0}) + "/>"; }
 function ZL(x, y, txt, anchor){ return T(x, y, txt, null, {cls:"zl", fs:9.5, anchor:anchor || "start"}); }
 
+
+/* transporteur membranaire : deux demi-protéines formant un canal (centré sur la membrane) */
+function TRP(cx, cy, fill, line, sc){
+  sc = sc || 1;
+  return "<g transform=\"translate(" + cx + " " + cy + ") scale(" + sc + ")\" fill=\"" + fill + "\" stroke=\"" + line + "\" stroke-width=\"1.6\" stroke-linejoin=\"round\">" +
+    "<path d=\"M-9 -18C-21 -28 -36 -19 -34 -8C-31 0 -32 8 -35 13C-37 23 -20 28 -10 19C-3 12 -11 6 -9 0C-7 -6 -3 -12 -9 -18Z\"/>" +
+    "<path d=\"M10 -20C22 -26 35 -19 33 -8C30 1 31 8 35 15C38 24 20 28 11 19C4 12 10 7 9 1C7 -6 4 -14 10 -20Z\"/></g>";
+}
+/* hématie (disque biconcave) */
+function ERY(cx, cy, rot){
+  return "<g transform=\"translate(" + cx + " " + cy + ") rotate(" + (rot || 0) + ")\"><ellipse rx=\"19\" ry=\"9\" fill=\"url(#ery-g)\" stroke=\"#9f4b48\" stroke-width=\"1\"/><ellipse rx=\"8\" ry=\"3\" fill=\"#e9a49b\" opacity=\".8\"/></g>";
+}
+
 /* =====================================================================
    1. Transport des oses
    ===================================================================== */
 function buildTransport(){
-  /* disposition verticale (lisible sur téléphone) : lumière en haut, entérocyte, sang en bas.
-     Les noms des transporteurs sont écrits dans les transporteurs eux-mêmes. */
+  /* entérocyte (bordure en brosse, noyau), transporteurs dans la membrane, capillaire sanguin en bas ;
+     puis, séparément, les GLUT des tissus */
   var s = "", x;
-  s += Z(0, 0, 400, 78, "z-lumen", 14) + Z(0, 270, 400, 64, "z-blood", 14) + Z(14, 90, 372, 170, "z-cell", 22);
-  for (x = 24; x <= 370; x += 14) s += Z(x, 81, 7, 10, "z-mv", 3.5);
-  s += ZL(12, 18, "LUMIÈRE INTESTINALE") + ZL(200, 136, "ENTÉROCYTE", "middle") + ZL(12, 326, "SANG");
-  /* entrées */
-  s += T(110, 46, "Glucose, galactose", null, {cls:"b", fs:13, id:"t-glc"}) + T(110, 63, "+ 2 Na⁺", null, {fs:11.5});
-  s += T(290, 52, "Fructose", null, {cls:"b", fs:13, id:"t-fru"});
-  s += L("M110 107 V148", null) + L("M290 107 V148", null);
-  s += N("t-sglt", 110, 90, 96, "SGLT1", null, {h:32, cls:"tp", fs:14});
-  s += N("t-glut5", 290, 90, 96, "GLUT5", null, {h:32, cls:"tp", fs:14});
-  s += T(200, 172, "glucose · galactose · fructose", null, {fs:11.5, cls:"mut"});
-  /* sorties */
-  s += L("M110 188 V242", null) + L("M110 278 V316", null);
-  s += N("t-glut2", 110, 260, 96, "GLUT2", null, {h:32, cls:"tp", fs:14});
-  s += B(290, 214, "ATP → ADP", "atp", null, {id:"t-atp"});
-  s += L("M262 278 V316", null) + L("M318 316 V278", null);
-  s += N("t-nak", 290, 260, 134, "Na⁺/K⁺-ATPase", null, {h:32, cls:"tp", fs:13});
-  s += T(254, 310, "3 Na⁺", null, {anchor:"end", fs:12, cls:"b"}) + T(326, 310, "2 K⁺", null, {anchor:"start", fs:12, cls:"b"});
-  s += T(200, 326, "→ veine porte", null, {fs:10.5, cls:"mut"});
-  /* GLUT des tissus */
-  s += T(200, 364, "Les GLUT des tissus", null, {cls:"b", fs:13});
+  s += "<defs><linearGradient id=\"plasma-g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f7d8d4\"/><stop offset=\".5\" stop-color=\"#fbe9e6\"/><stop offset=\"1\" stop-color=\"#f3cdc8\"/></linearGradient>" +
+    "<radialGradient id=\"ery-g\" cx=\"45%\" cy=\"40%\" r=\"70%\"><stop offset=\"0\" stop-color=\"#c2615b\"/><stop offset=\".6\" stop-color=\"#dc8279\"/><stop offset=\"1\" stop-color=\"#a8494a\"/></radialGradient></defs>";
+  /* lumière intestinale */
+  s += Z(0, 0, 400, 70, "z-lumen", 14) + ZL(12, 16, "LUMIÈRE INTESTINALE");
+  s += T(110, 34, "Glucose, galactose", null, {cls:"b", fs:13, id:"t-glc"}) + T(110, 50, "+ 2 Na⁺", null, {fs:11.5});
+  s += T(290, 40, "Fructose", null, {cls:"b", fs:13, id:"t-fru"});
+  /* entérocyte : corps cellulaire + microvillosités */
+  s += "<rect x=\"10\" y=\"88\" width=\"380\" height=\"176\" rx=\"20\" fill=\"#f6f8f1\" stroke=\"#a6ab99\" stroke-width=\"1.8\"/>";
+  for (x = 22; x <= 380; x += 15){ if (Math.abs(x - 110) < 34 || Math.abs(x - 290) < 34) continue; s += "<rect x=\"" + (x - 5) + "\" y=\"70\" width=\"10\" height=\"28\" rx=\"5\" fill=\"#f6f8f1\" stroke=\"#a6ab99\" stroke-width=\"1.4\"/>"; }
+  s += "<rect x=\"11\" y=\"89\" width=\"378\" height=\"12\" fill=\"#f6f8f1\"/>";
+  s += "<ellipse cx=\"200\" cy=\"206\" rx=\"36\" ry=\"22\" fill=\"#efe8f2\" stroke=\"#b9a5c4\" stroke-width=\"1.4\"/><ellipse cx=\"208\" cy=\"202\" rx=\"7\" ry=\"5\" fill=\"#d9c9e1\"/>";
+  s += T(380, 150, "ENTÉROCYTE", null, {cls:"zl", fs:10, anchor:"end"});
+  /* transporteurs apicaux */
+  s += L("M110 54 V66", null) + L("M110 112 V150", null) + TRP(110, 90, "#e0edf4", "#8caabe", 0.85);
+  s += L("M290 46 V66", null) + L("M290 112 V150", null) + TRP(290, 90, "#e9def0", "#aa8eb7", 0.85);
+  s += T(146, 124, "SGLT1", null, {cls:"b", fs:13, anchor:"start", id:"t-sglt"}) + T(326, 124, "GLUT5", null, {cls:"b", fs:13, anchor:"start", id:"t-glut5"});
+  s += T(200, 166, "glucose · galactose · fructose", null, {fs:11.5, cls:"mut"});
+  /* membrane basolatérale */
+  s += L("M110 178 V246", null) + TRP(110, 264, "#e9def0", "#aa8eb7", 0.85) + T(146, 248, "GLUT2", null, {cls:"b", fs:13, anchor:"start", id:"t-glut2"});
+  s += "<g><ellipse cx=\"290\" cy=\"264\" rx=\"26\" ry=\"19\" fill=\"#f6efdf\" stroke=\"#c2a05a\" stroke-width=\"1.6\"/><ellipse cx=\"290\" cy=\"264\" rx=\"9\" ry=\"12\" fill=\"#fbf6ea\" stroke=\"#c2a05a\" stroke-width=\"1.2\"/></g>";
+  s += T(290, 236, "Na⁺/K⁺-ATPase", null, {cls:"b", fs:12.5, id:"t-nak"}) + B(352, 212, "ATP → ADP", "atp", null, {id:"t-atp", fs:11});
+  /* capillaire sanguin */
+  s += "<rect x=\"0\" y=\"300\" width=\"382\" height=\"74\" fill=\"url(#plasma-g)\"/>";
+  s += "<path d=\"M0 300H382 M0 374H382\" stroke=\"#c38c87\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M0 305H382 M0 369H382\" stroke=\"#e0ada7\" stroke-width=\"1\" fill=\"none\"/>";
+  s += "<ellipse cx=\"382\" cy=\"337\" rx=\"12\" ry=\"37\" fill=\"#f7d8d4\" stroke=\"#c38c87\" stroke-width=\"2.5\"/><ellipse cx=\"382\" cy=\"337\" rx=\"7\" ry=\"31\" fill=\"#fbe9e6\" stroke=\"#e0ada7\"/>";
+  s += ERY(46, 350, 8) + ERY(200, 356, -6) + ERY(334, 348, 12);
+  s += L("M110 286 V328", null) + L("M276 285 V322", null) + L("M304 322 V286", null);
+  s += T(268, 318, "3 Na⁺", null, {anchor:"end", fs:12, cls:"b"}) + T(312, 318, "2 K⁺", null, {anchor:"start", fs:12, cls:"b"});
+  s += T(12, 392, "CAPILLAIRE SANGUIN → veine porte", null, {cls:"zl", fs:10, anchor:"start"});
+  /* GLUT des tissus (partie 2) */
+  s += T(200, 432, "Les GLUT des tissus", null, {cls:"b", fs:14});
   var cards = [["GLUT1", "Érythrocytes", "Forte affinité"], ["GLUT2", "Foie, pancréas β", "Faible affinité"], ["GLUT3", "Neurones", "Forte affinité"], ["GLUT4", "Muscle, tissu adipeux", "Insulinodépendant"]];
   for (var i = 0; i < 4; i++){
-    var cx = i % 2 ? 296 : 104, y = 376 + Math.floor(i / 2) * 68, c = cards[i];
-    s += "<g class=\"gcard\"><rect" + at({x:cx - 90, y:y, width:180, height:60, rx:14}) + "/>";
-    s += "<text" + at({id:"t-c" + i, x:cx, y:y + 21, "text-anchor":"middle", "class":"b", style:"font-size:14px"}) + ">" + c[0] + "</text>";
-    s += "<text" + at({x:cx, y:y + 37, "text-anchor":"middle", style:"font-size:11px"}) + ">" + c[1] + "</text>";
-    s += "<text" + at({id:"t-p" + i, x:cx, y:y + 52, "text-anchor":"middle", "class":"b em", style:"font-size:11px"}) + ">" + c[2] + "</text></g>";
+    var cx = i % 2 ? 296 : 104, y = 446 + Math.floor(i / 2) * 70, c = cards[i];
+    s += "<g class=\"gcard\"><rect" + at({x:cx - 90, y:y, width:180, height:62, rx:14}) + "/>";
+    s += TRP(cx - 62, y + 31, "#e9def0", "#aa8eb7", 0.42);
+    s += "<text" + at({id:"t-c" + i, x:cx + 10, y:y + 22, "text-anchor":"middle", "class":"b", style:"font-size:14px"}) + ">" + c[0] + "</text>";
+    s += "<text" + at({x:cx + 10, y:y + 38, "text-anchor":"middle", style:"font-size:11px"}) + ">" + c[1] + "</text>";
+    s += "<text" + at({id:"t-p" + i, x:cx + 10, y:y + 53, "text-anchor":"middle", "class":"b em", style:"font-size:11px"}) + ">" + c[2] + "</text></g>";
   }
   return s;
 }
@@ -105,8 +130,8 @@ function buildGlycolyse(){
   for (i = 0; i < GLY_R.length; i++){
     var r = GLY_R[i]; if (!r) continue;
     var st = String(i + 1), y1 = GLY[r[0]][1], y2 = GLY[r[1]][1], mid = (y1 + y2) / 2;
-    s += L("M190 " + (y1 + 16) + " V" + (y2 - 17), st, {two:!r[3]});
-    if (i == 3) s += L("M160 236 L72 275", st);
+    s += L("M190 " + (y1 + 16) + " V" + (y2 - 17), st, {two:!r[3], id:"gx" + (i + 1)});
+    if (i == 3) s += L("M160 236 L72 275", st, {id:"gx4b"});
     s += T(200, i == 3 ? 262 : mid + 4, (r[3] ? "● " : "") + r[2], st, {anchor:"start", cls:"enz" + (r[3] ? " allo" : ""), id:"ge" + st});
   }
   s += L("M82 292 H112", "5", {two:true}) + T(97, 283, "TPI", "5", {fs:10, cls:"enz"});
@@ -334,7 +359,7 @@ var QTYPE = {
 };
 
 var VOIES = [
- {k:"tr", t:"Transport des oses", vb:[0, 0, 400, 512], build:buildTransport, parts:[[0, 0, 400, 340], [0, 344, 400, 168]], split:[7],
+ {k:"tr", t:"Transport des oses", vb:[0, 0, 400, 590], build:buildTransport, parts:[{vb:[0, 0, 400, 400]}, {vb:[0, 414, 400, 172]}], split:[7],
   quiz:[
    ["t-sglt", "tp", "SGLT1", null, "Transporteur couplé au Na⁺ ?"],
    ["t-glc", "met", "Glucose, galactose", ["Glucose, galactose", "Fructose", "Maltose", "Saccharose"], "Qui entre par SGLT1 ?"],
@@ -346,7 +371,7 @@ var VOIES = [
    ["t-c3", "tp", "GLUT4", null, "Muscle, tissu adipeux, insulinodépendant ?"],
    ["t-p1", "num", "Faible affinité", ["Faible affinité", "Forte affinité", "Insulinodépendant", "Transport actif"], "GLUT2 : quelle affinité ?"]
   ]},
- {k:"gly", t:"Glycolyse", vb:[0, 0, 380, 640], build:buildGlycolyse, parts:[[0, 4, 380, 310], [0, 311, 380, 329]], split:[6],
+ {k:"gly", t:"Glycolyse", vb:[0, 0, 380, 640], build:buildGlycolyse, parts:[{vb:[0, 4, 380, 304], hide:["gx6"]}, {vb:[0, 270, 380, 370], hide:["gx4", "gx4b", "ge4"]}], split:[6],
   extra:{enz:["Phosphoglucose isomérase", "Énolase", "Phosphoglycérate mutase", "Glycéraldéhyde-3-P DH", "Glucokinase", "Triose phosphate isomérase"]},
   quiz:[
    ["g1", "met", "Glucose-6-P"],
