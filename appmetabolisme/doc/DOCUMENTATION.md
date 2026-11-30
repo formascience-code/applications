@@ -48,6 +48,7 @@ Une entrée par question : `id` (sert à mémoriser la progression : ne pas le c
 - `QTYPE` : types d'étiquettes (`enz`, `met`, `atp`, `cof`, `tp`, `hp`, `vit`, `role`, `hor`, `num`) avec leur question par défaut et leur réserve de distracteurs.
 - Chaque voie : `k`, `t`, `vb` (viewBox complète), `build()`, `extra` (distracteurs propres à la voie, par type), `quiz`.
 - Transport des oses : disposition verticale (lumière en haut, entérocyte, sang en bas, puis les 4 GLUT des tissus), lisible sur téléphone ; les noms des transporteurs sont écrits dans les transporteurs.
+- Coenzymes : une carte par coenzyme (forme oxydée ⇄ forme réduite, puis deux cases alignées : origine et rôle), puis « Holoenzyme = apoenzyme + coenzyme ».
 - `quiz` : liste ordonnée (ordre de la voie) `[id de l'élément SVG, type, réponse, choix, question]`. Les cases sont numérotées dans cet ordre. La réponse est le texte affiché sur le schéma (sauf Q, c et « Pyruvate carboxylase » sur deux lignes). Sans choix imposés, les étiquettes proposées sont tirées par `makeWords()` (voir § 4). La question, si elle est donnée, remplace la question par défaut du type.
 - Les éléments portent encore des attributs `data-s` et des classes `.only` hérités de la première version animée : en mode quiz, `data-s` n'est plus utilisé ; les éléments `.only` restent masqués sauf s'ils ont aussi la classe `.qkeep`.
 

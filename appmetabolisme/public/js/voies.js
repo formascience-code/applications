@@ -238,24 +238,24 @@ function buildChaine(){
    6. Coenzymes
    ===================================================================== */
 var CO_ROWS = [
-  ["NAD⁺", "NADH,H⁺", "nad", ["Vitamine B3 (niacine)", "Cosubstrat", "Déshydrogénases"], "+ 2 e⁻ + 2 H⁺"],
-  ["FAD", "FADH₂", "fad", ["Vitamine B2 (riboflavine)", "Groupement prosthétique", "Succinate DH (complexe II)"], "+ 2 e⁻ + 2 H⁺"],
-  ["Ubiquinone (Q)", "Ubiquinol (QH₂)", "gas", ["Liposoluble, mobile", "dans la membrane interne", "Complexes I et II → III"], "+ 2 e⁻ + 2 H⁺"],
-  ["CoA-SH", "Acétyl-CoA", "sub", ["Vitamine B5", "Transfert de groupement", "(acyle) : pas d’oxydoréduction"], "+ acétyle"]
+  ["NAD⁺", "NADH,H⁺", "nad", "Vitamine B3", "Cosubstrat"],
+  ["FAD", "FADH₂", "fad", "Vitamine B2", "Groupement prosthétique"],
+  ["Ubiquinone (Q)", "Ubiquinol (QH₂)", "gas", "Liposoluble", "Transporteur mobile"],
+  ["CoA-SH", "Acétyl-CoA", "sub", "Vitamine B5", "Transfert de groupement"]
 ];
-var CO_Y = [56, 140, 224, 308];
 function buildCoenzymes(){
+  /* une carte par coenzyme : forme oxydée ⇄ forme réduite, puis origine et rôle dans deux cases alignées */
   var s = "";
-  s += T(80, 20, "Forme oxydée", null, {cls:"zl", fs:9.5}) + T(250, 20, "Forme réduite", null, {cls:"zl", fs:9.5}) + T(330, 20, "Origine · rôle", null, {cls:"zl", fs:9.5, anchor:"start"});
   for (var i = 0; i < 4; i++){
-    var r = CO_ROWS[i], y = CO_Y[i], st = String(i + 1) + (i < 2 ? " 5" : "");
-    s += N("co" + i + "a", 80, y, 124, r[0], st, {h:34, fs:12, cls:"k-" + r[2]}) + N("co" + i + "b", 250, y, 124, r[1], st, {h:34, fs:12, cls:"k-" + r[2]});
-    s += L("M145 " + y + " H184", st, {two:i < 3}) + T(165, y - 22, r[4], st, {fs:9, cls:"mut"});
-    for (var j = 0; j < 3; j++) s += T(330, y - 12 + j * 12.5, r[3][j], st, {anchor:"start", fs:10, cls:"info", id:"ci" + i + j});
+    var r = CO_ROWS[i], top = 8 + i * 106;
+    s += Z(6, top, 388, 96, "z-band", 16);
+    s += N("co" + i + "a", 105, top + 26, 170, r[0], null, {h:34, fs:13, cls:"k-" + r[2]}) + N("co" + i + "b", 295, top + 26, 170, r[1], null, {h:34, fs:13, cls:"k-" + r[2]});
+    s += L("M192 " + (top + 26) + " H208", null, {two:i < 3});
+    s += N("ci" + i + "0", 105, top + 70, 170, r[3], null, {h:28, fs:12, cls:"inf"}) + N("ci" + i + "1", 295, top + 70, 170, r[4], null, {h:28, fs:i == 1 || i == 3 ? 11 : 12, cls:"inf"});
   }
-  s += T(250, 364, "Holoenzyme =", "6", {cls:"only qkeep b", fs:12});
-  s += N("apo", 140, 396, 170, "Apoenzyme (protéine)", "6", {cls:"only qkeep", h:34, fs:12, sub:"spécificité de substrat"}) + T(250, 401, "+", "6", {cls:"only qkeep b", fs:18});
-  s += N("coe", 360, 396, 170, "Coenzyme", "6", {cls:"only qkeep", h:34, fs:12, sub:"type de réaction"});
+  s += T(200, 456, "Holoenzyme =", null, {cls:"b", fs:13});
+  s += N("apo", 105, 488, 170, "Apoenzyme (protéine)", null, {h:34, fs:12, sub:"spécificité de substrat"}) + T(200, 494, "+", null, {cls:"b", fs:18});
+  s += N("coe", 295, 488, 170, "Coenzyme", null, {h:34, fs:12, sub:"type de réaction"});
   return s;
 }
 
@@ -343,7 +343,7 @@ var QTYPE = {
   cof:{ask:"Quel cofacteur ?", pool:["NADH,H⁺", "FADH₂", "GTP", "ATP", "CO₂", "H₂O", "NAD⁺", "FAD"]},
   tp:{ask:"Quel transporteur ?", pool:["SGLT1", "GLUT1", "GLUT2", "GLUT3", "GLUT4", "GLUT5", "Na⁺/K⁺-ATPase"]},
   hp:{ask:"Combien de H⁺ pompés ?", pool:["0 H⁺", "2 H⁺", "4 H⁺", "6 H⁺", "10 H⁺"]},
-  vit:{ask:"Quelle vitamine ?", pool:["Vitamine B3 (niacine)", "Vitamine B2 (riboflavine)", "Vitamine B5", "Vitamine B1", "Vitamine C"]},
+  vit:{ask:"Quelle vitamine ?", pool:["Vitamine B3", "Vitamine B2", "Vitamine B5", "Vitamine B1", "Vitamine C"]},
   role:{ask:"Quel type de coenzyme ?", pool:["Cosubstrat", "Groupement prosthétique", "Transfert de groupement", "Hormone"]},
   hor:{ask:"Quelle hormone ?", pool:["Insuline", "Glucagon", "Adrénaline", "Cortisol"]},
   num:{ask:"Combien ?", pool:[]}
@@ -422,13 +422,13 @@ var VOIES = [
    ["catps", "num", "ATP synthase", ["ATP synthase", "Complexe II", "Pyruvate kinase", "Na⁺/K⁺-ATPase"], "Quelle enzyme ?"],
    ["cb-atp", "cof", "ADP + Pi → ATP", ["ADP + Pi → ATP", "ATP → ADP + Pi", "GDP → GTP", "NADH → NAD⁺"], "Quelle réaction ?"]
   ]},
- {k:"co", t:"Coenzymes", vb:[0, 0, 500, 440], build:buildCoenzymes,
+ {k:"co", t:"Coenzymes", vb:[0, 0, 400, 524], build:buildCoenzymes,
   quiz:[
    ["co0b", "cof", "NADH,H⁺", ["NADH,H⁺", "NADP⁺", "FADH₂", "NAD"], "Forme réduite ?"],
-   ["ci00", "vit", "Vitamine B3 (niacine)"],
+   ["ci00", "vit", "Vitamine B3"],
    ["ci01", "role", "Cosubstrat"],
    ["co1b", "cof", "FADH₂", ["FADH₂", "FADH", "NADH,H⁺", "FMN"], "Forme réduite ?"],
-   ["ci10", "vit", "Vitamine B2 (riboflavine)"],
+   ["ci10", "vit", "Vitamine B2"],
    ["ci11", "role", "Groupement prosthétique"],
    ["co2b", "cof", "Ubiquinol (QH₂)", ["Ubiquinol (QH₂)", "Cytochrome c", "FADH₂", "NADH,H⁺"], "Forme réduite ?"],
    ["ci30", "vit", "Vitamine B5"],
