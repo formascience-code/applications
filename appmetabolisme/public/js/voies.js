@@ -334,7 +334,7 @@ var QTYPE = {
 };
 
 var VOIES = [
- {k:"tr", t:"Transport des oses", vb:[0, 0, 400, 512], build:buildTransport,
+ {k:"tr", t:"Transport des oses", vb:[0, 0, 400, 512], build:buildTransport, parts:[[0, 0, 400, 340], [0, 344, 400, 168]], split:[7],
   quiz:[
    ["t-sglt", "tp", "SGLT1", null, "Transporteur couplé au Na⁺ ?"],
    ["t-glc", "met", "Glucose, galactose", ["Glucose, galactose", "Fructose", "Maltose", "Saccharose"], "Qui entre par SGLT1 ?"],
@@ -346,7 +346,7 @@ var VOIES = [
    ["t-c3", "tp", "GLUT4", null, "Muscle, tissu adipeux, insulinodépendant ?"],
    ["t-p1", "num", "Faible affinité", ["Faible affinité", "Forte affinité", "Insulinodépendant", "Transport actif"], "GLUT2 : quelle affinité ?"]
   ]},
- {k:"gly", t:"Glycolyse", vb:[0, 0, 380, 640], build:buildGlycolyse,
+ {k:"gly", t:"Glycolyse", vb:[0, 0, 380, 640], build:buildGlycolyse, parts:[[0, 4, 380, 310], [0, 306, 380, 334]], split:[6],
   extra:{enz:["Phosphoglucose isomérase", "Énolase", "Phosphoglycérate mutase", "Glycéraldéhyde-3-P DH", "Glucokinase", "Triose phosphate isomérase"]},
   quiz:[
    ["g1", "met", "Glucose-6-P"],

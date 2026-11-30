@@ -332,17 +332,19 @@
   .qprog span{flex:1;padding:6px 0}
   .qprog span i{display:block;height:6px;border-radius:var(--r-pill);background:var(--line);transition:background .3s}
   .qprog span.ok i{background:var(--brand)} .qprog span.late i{background:var(--atp)} .qprog span.cur i{background:var(--ink)}
-  .askbar{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:560px;margin:0 auto 10px;text-align:center}
+  .askbar{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:560px;margin:0 auto 8px;text-align:center}
   .askbar .lab{font-size:13px;font-weight:650;color:var(--ink-3)}
-  .askbar b{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+  .askbar b{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
   .dg .hit{fill:transparent;cursor:pointer;pointer-events:all}
   .dg .qfut > text:first-of-type,.dg text.qfut{opacity:0}
+  .dg .badge.qfut rect{fill:var(--surface);stroke-dasharray:3 3}
   .dg .qcur{animation:pop .4s var(--ease);transform-box:fill-box;transform-origin:center}
-  .svgbox.still svg{height:auto!important;max-height:none!important;min-height:0;width:100%;max-width:560px;margin:0 auto}
+  .svgbox.still{margin:4px -6px 0}
+  .svgbox.still svg{max-height:none!important;min-height:0;width:100%}
   .consigne2{margin:6px 0 0;font-size:14px;color:var(--ink-2);font-weight:600}
-  .askbar .casen{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:var(--atp-soft);border:1.5px solid var(--atp);border-radius:var(--r-pill);padding:2px 10px;margin-bottom:4px}
+  .askbar .casen{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--atp);color:#fff;font-size:15px;font-weight:800;margin-right:8px;vertical-align:2px}
   .words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px;margin:0 auto}
-  .wd{min-height:48px;padding:6px 16px;border-radius:var(--r-m);border:1.5px solid var(--line-strong);background:var(--surface);font-size:15.5px;font-weight:700;color:var(--ink);transition:transform .15s var(--ease),background .2s,border-color .2s}
+  .wd{min-height:44px;padding:6px 14px;border-radius:var(--r-m);border:1.5px solid var(--line-strong);background:var(--surface);font-size:15.5px;font-weight:700;color:var(--ink);transition:transform .15s var(--ease),background .2s,border-color .2s}
   .wd:active:not(:disabled){transform:scale(.96)}
   .wd.good{background:var(--ok-soft);border-color:var(--ok)}
   .wd.bad{background:var(--ko-soft);border-color:var(--ko);color:var(--ink-3);animation:shake .35s}
@@ -522,7 +524,7 @@
    État
    ===================================================================== */
 var mode = 0;
-var vi = 1, qSel = 0, qRes = {}, qTry = {}, qBad = {}, qWords = [], qOrig = {}, qLock = false;
+var vi = 1, qSel = 0, qRes = {}, qTry = {}, qBad = {}, qWords = [], qOrig = {}, qLock = false, qPart = -1;
 var aWhy = {}, aFilter = "all", aList = [], aPos = 0, aSel = {}, aDone = false, aWarn = "", aEnd = false, sessOk = 0, sessTot = 0;
 var vFilter = "all", vPool = [], vCur = null, vAns = null, vStreak = 0, vOk = 0, vTot = 0, vRecent = [];
 var LETTERS = "ABCDE";
@@ -572,18 +574,18 @@ function chipsHTML(items, curKey, fn){
 }
 
 /* =====================================================================
-   1. Schémas : « complète le schéma »
-   Comme sur une fiche papier : les noms à retrouver sont remplacés par
-   des cases numérotées. La case sélectionnée est indiquée en clair
-   (« Case 3 · Quelle enzyme ? ») et quelques étiquettes du même type sont
-   proposées. On touche l'étiquette : elle se place dans la case.
-   On peut toucher n'importe quelle case pour la choisir. L'image est fixe.
+   1. Schémas à compléter
+   Le schéma tient entièrement à l'écran (les grands schémas sont coupés en
+   parties). Les noms à trouver sont absents ; seul le numéro de la question
+   en cours apparaît. On choisit le nom parmi 3-4 étiquettes ; il s'écrit
+   dans le schéma et le numéro suivant apparaît.
    ===================================================================== */
 var ASK = {enz:"Quelle enzyme ?", met:"Quelle molécule ?", atp:"Combien d’ATP ?", cof:"Quel cofacteur ?", tp:"Quel transporteur ?", hp:"Combien de H⁺ ?", vit:"Quelle vitamine ?", role:"Quel type de coenzyme ?", hor:"Quelle hormone ?", num:"Quelle réponse ?"};
 function pickVoie(k){ for (var i = 0; i < VOIES.length; i++) if (VOIES[i].k == k){ vi = i; startQuiz(); } }
-function startQuiz(){ qSel = 0; qRes = {}; qTry = {}; qLock = false; qWords = []; renderVoie(); }
+function startQuiz(){ qSel = 0; qRes = {}; qTry = {}; qLock = false; qWords = []; qPart = -1; renderVoie(); }
 
 function labelEl(e){ return e.tagName.toLowerCase() == "text" ? e : e.querySelector("text"); }
+function partOf(V, n){ var p = 0; if (V.split) for (var i = 0; i < V.split.length; i++) if (n >= V.split[i]) p = i + 1; return p; }
 
 function renderVoie(){
   var V = VOIES[vi], items = [];
@@ -591,23 +593,17 @@ function renderVoie(){
   chipsHTML(items, V.k, "pickVoie");
   $("stage").innerHTML =
     "<div class=\"stage-head\"><h2>" + V.t + "</h2><span class=\"code\" id=\"qCount\"></span></div>" +
-    "<p class=\"consigne2\">Trouve le nom de la case numérotée.</p>" +
     "<div class=\"svgbox still\"><svg class=\"dg quiz\" id=\"dg\" viewBox=" + q(V.vb.join(" ")) + " preserveAspectRatio=\"xMidYMid meet\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=" + q("Schéma à compléter : " + V.t) + ">" + V.build() + "<g id=\"marks\"></g></svg></div>";
   qOrig = {};
-  var mk = "";
   for (var n = 0; n < V.quiz.length; n++){
-    var id = V.quiz[n][0], e = $(id), t = labelEl(e), b = e.getBBox();
+    var id = V.quiz[n][0], e = $(id), t = labelEl(e);
     qOrig[id] = t.innerHTML; e.classList.add("qfut");
-    var w = Math.max(b.width + 8, 34), h = Math.max(b.height + 4, 20), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
-    mk += "<g class=\"mk\" data-i=\"" + n + "\"><rect x=\"" + (cx - w / 2) + "\" y=\"" + (cy - h / 2) + "\" width=\"" + w + "\" height=\"" + h + "\" rx=\"9\"/>" +
-      "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"12\"/><text x=\"" + cx + "\" y=\"" + (cy + 5) + "\" text-anchor=\"middle\">" + (n + 1) + "</text></g>";
   }
-  $("marks").innerHTML = mk;
   $("side").innerHTML = "";
   selectCase(0);
 }
 
-/* étiquettes proposées : celles du même type encore à placer (+ distracteurs pour en avoir au moins 3) */
+/* étiquettes proposées : la bonne + jusqu'à 3 autres du même type (celles du schéma d'abord) */
 function makeWords(V, n){
   var Qz = V.quiz[n], out = [Qz[2]], i;
   if (Qz[3]) return shuffle(Qz[3].slice(0, 4));
@@ -620,16 +616,18 @@ function makeWords(V, n){
 
 function selectCase(n){
   var V = VOIES[vi];
-  if (qLock || qRes[n] !== undefined) return;
   qSel = n; qWords = makeWords(V, n); qBad = {};
-  var ms = document.querySelectorAll("#marks .mk"); for (var i = 0; i < ms.length; i++) ms[i].classList.toggle("sel", +ms[i].getAttribute("data-i") == n);
+  var p = partOf(V, n);
+  if (p != qPart){ qPart = p; $("dg").setAttribute("viewBox", (V.parts ? V.parts[p] : V.vb).join(" ")); }
+  /* seul le numéro de la question en cours apparaît */
+  var b = $(V.quiz[n][0]).getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+  $("marks").innerHTML = "<g class=\"mk sel\"><circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"11\"/><text x=\"" + cx + "\" y=\"" + (cy + 4.5) + "\" text-anchor=\"middle\">" + (n + 1) + "</text></g>";
   renderWords(); qProgress();
-  setTimeout(function(){ showCase(n); }, 60);
 }
 
 function renderWords(okIdx){
   var V = VOIES[vi], Qz = V.quiz[qSel];
-  var h = "<div class=\"askbar\"><span class=\"casen\">Case " + (qSel + 1) + "</span><b>" + (Qz[4] || ASK[Qz[1]]) + "</b></div><div class=\"words\">";
+  var h = "<div class=\"askbar\"><b><span class=\"casen\">" + (qSel + 1) + "</span>" + (Qz[4] || ASK[Qz[1]]) + "</b></div><div class=\"words\">";
   for (var i = 0; i < qWords.length; i++){
     var cls = "wd" + (qBad[i] ? " bad" : "") + (okIdx === i ? " good" : "");
     h += "<button class=" + q(cls) + (qBad[i] || okIdx !== undefined ? " disabled" : "") + " onclick=" + q("placeWord(" + i + ")") + ">" + qWords[i] + "</button>";
@@ -646,27 +644,25 @@ function placeWord(i){
     var e = $(Qz[0]); labelEl(e).innerHTML = qOrig[Qz[0]];
     e.classList.remove("qfut"); e.classList.add(qTry[n] ? "qlate" : "qok");
     qRes[n] = qTry[n] ? 0 : 1;
-    var m = document.querySelector("#marks .mk[data-i=\"" + n + "\"]"); if (m) m.remove();
+    $("marks").innerHTML = "";
     buzz(15); renderWords(i); qProgress();
     var sc = $("score"); sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump");
     setTimeout(function(){
       qLock = false; if (mode != 0) return;
       if (n + 1 >= V.quiz.length) endQuiz(); else selectCase(n + 1);
-    }, 600);
+    }, partOf(V, n) != partOf(V, Math.min(n + 1, V.quiz.length - 1)) ? 1100 : 600);
   } else {
     qTry[n] = (qTry[n] || 0) + 1; qBad[i] = 1; buzz([20, 40, 20]); renderWords();
   }
 }
 
-/* schéma affiché en taille lisible ; si la case en cours sort de l'écran, la page défile doucement pour la montrer */
-function fitSvg(){}
-function showCase(n){
-  var m = document.querySelector("#marks .mk[data-i=\"" + n + "\"]"); if (!m) return;
-  var r = m.getBoundingClientRect(), ab = $("ctrl"), fixed = getComputedStyle(ab).position == "fixed";
-  var topLim = $("appbar").getBoundingClientRect().bottom + 12;
-  var botLim = fixed ? ab.getBoundingClientRect().top - 16 : window.innerHeight - 16;
-  if (r.top < topLim) window.scrollBy({top:r.top - topLim - 30, behavior:"smooth"});
-  else if (r.bottom > botLim) window.scrollBy({top:r.bottom - botLim + 30, behavior:"smooth"});
+/* le schéma tient entièrement entre le haut de la carte et la barre de réponse (aucun défilement) */
+function fitSvg(){
+  var svg = $("dg"); if (!svg || mode != 0) return;
+  var ab = $("ctrl"), fixed = getComputedStyle(ab).position == "fixed";
+  var topV = svg.getBoundingClientRect().top + window.scrollY;
+  var bottomV = fixed ? ab.getBoundingClientRect().top + window.scrollY : window.innerHeight - ab.offsetHeight - 40;
+  svg.style.height = Math.max(150, bottomV - topV - 34) + "px";
 }
 
 function qProgress(){
@@ -680,20 +676,11 @@ function endQuiz(){
   var V = VOIES[vi], ok = 0;
   for (var i = 0; i < V.quiz.length; i++) if (qRes[i] === 1) ok++;
   if (!(store.sch[V.k] >= ok)){ store.sch[V.k] = ok; save(); }
-  qProgress(); $("qCount").textContent = "Terminé";
+  qProgress(); $("qCount").textContent = "Terminé"; $("marks").innerHTML = "";
   var nx = VOIES[(vi + 1) % VOIES.length].k;
-  $("ctrl").innerHTML = "<div class=\"askbar\"><b>" + ok + " / " + V.quiz.length + "</b><span class=\"lab\">bonnes réponses du premier coup</span></div>" +
+  $("ctrl").innerHTML = "<div class=\"askbar\"><b>" + ok + " / " + V.quiz.length + " du premier coup</b></div>" +
     "<div class=\"ab-row\"><button class=\"btn ghost grow\" onclick=\"startQuiz()\">↻ Recommencer</button><button class=\"btn grow\" onclick=\"pickVoie('" + nx + "')\">" + THEME_SHORT[nx] + " ▶</button></div>";
   syncBars(); fitSvg();
-}
-
-function renderVoieSide(){
-  var h = "<div class=\"card\"><h3>Mes schémas</h3>";
-  for (var i = 0; i < VOIES.length; i++){
-    var V = VOIES[i], best = store.sch[V.k], n = V.quiz.length;
-    h += "<button class=" + q("srow" + (i == vi ? " on" : "")) + " onclick=" + q("pickVoie('" + V.k + "')") + "><b>" + V.t + "</b><span>" + (best === undefined ? "–" : best + " / " + n) + "</span><i class=\"pbar\"><i style=" + q("width:" + ((best || 0) / n * 100) + "%") + "></i></i></button>";
-  }
-  $("side").innerHTML = h + "</div>";
 }
 function trainTheme(k, m){ if (m == 1) aFilter = k; else vFilter = k; setMode(m); }
 
