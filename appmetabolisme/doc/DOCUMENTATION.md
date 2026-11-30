@@ -6,9 +6,11 @@
 
 Application de révision (en français) du chapitre UE2 / Ch3 « Métabolisme énergétique » de la L1.SpS de Strasbourg, construite sur le modèle de l'appli « Acides aminés » (`appacidesamines-sauge`). Trois modes :
 
-1. **Voies animées** : 8 schémas SVG animés étape par étape (transport des oses, glycolyse, devenir du pyruvate, cycle de Krebs, chaîne respiratoire, coenzymes, régulation, bilan énergétique).
-2. **QCM d'annales** : les 29 QCM du document « UE2_Ch3 – Extraits d'annales 2026-27 – Énoncé » (2020/21 à 2024/25), avec correction item par item.
-3. **Vrai ou faux** : chaque proposition des annales devient une carte vrai/faux (143 propositions, hors question à schéma).
+1. **Schémas à compléter** : 8 schémas SVG (transport des oses, glycolyse, devenir du pyruvate, cycle de Krebs, chaîne respiratoire, coenzymes, régulation, bilan énergétique) dont certaines étiquettes sont remplacées par « ? ». L'étudiant les retrouve une à une parmi 4 choix ; la caméra suit l'étiquette demandée.
+2. **QCM d'annales** : les 29 QCM du document « UE2_Ch3 – Extraits d'annales 2026-27 – Énoncé » (2020/21 à 2024/25). Après validation, seules les erreurs sont signalées, avec une explication courte à la demande (« Pourquoi ? »).
+3. **Vrai ou faux** : chaque proposition des annales devient une carte vrai/faux (143 propositions, hors question à schéma). Réponse juste : carte suivante automatique ; réponse fausse : explication courte.
+
+Principe : l'appli sert à **vérifier et réviser**, pas à refaire le cours. Pas de longs textes explicatifs.
 
 ## 2. Architecture
 
@@ -17,7 +19,7 @@ Site **100 % statique**, sans framework ni étape de build. Tout est servi depui
 ```
 public/
   index.html            interface (HTML + CSS + logique des 3 modes)
-  js/voies.js           thèmes, briques SVG, les 8 schémas et leurs étapes
+  js/voies.js           thèmes, briques SVG, les 8 schémas et leurs étiquettes à retrouver
   js/annales.js         les 29 QCM d'annales et leurs corrigés
   manifest.webmanifest  manifeste PWA
   sw.js                 service worker (fonctionnement hors ligne)
@@ -43,24 +45,25 @@ Une entrée par question : `id` (sert à mémoriser la progression : ne pas le c
 
 - `THEMES`, `THEME_SHORT`, `THEME_ORDER` : les 8 thèmes (`tr`, `gly`, `pyr`, `kr`, `cr`, `co`, `reg`, `bil`), partagés par les 3 modes.
 - Briques SVG : `N` (nœud), `L` (flèche ; `two` = réversible), `T` (texte), `B` (pastille de cofacteur : `atp`, `nad`, `fad`, `gas`, `sub`), `NUM` (chiffre cerclé), `Z` (zone de fond).
-- Chaque voie : `k`, `t`, `vb` (viewBox complète), `build()`, `steps`, `keep` (« À retenir »).
-- Chaque étape : `t` (intitulé), `cap` (texte HTML), `tg` (étiquettes `[type, texte]`), `foc` (zone cadrée `[x, y, largeur, hauteur]`, absente = vue complète), `all` (tout afficher normalement), `solo` (estomper le reste).
-- Les éléments animables portent `data-s="1 4"` : à l'étape `s`, ils reçoivent `.cur` (actifs), `.past` (déjà vus) ou `.fut` (estompés). `.only` = visible uniquement à ses étapes.
+- `QTYPE` : types d'étiquettes (`enz`, `met`, `atp`, `cof`, `tp`, `hp`, `vit`, `role`, `hor`, `num`) avec leur question par défaut et leur réserve de distracteurs.
+- Chaque voie : `k`, `t`, `vb` (viewBox complète), `build()`, `extra` (distracteurs propres à la voie, par type), `quiz`.
+- `quiz` : liste ordonnée `[id de l'élément SVG, type, réponse, choix imposés (facultatif), question (facultatif)]`. Sans choix imposés, l'appli tire 3 distracteurs du même type (d'abord ceux de la voie). La réponse est le texte affiché sur le schéma (sauf pour Q, c et les deux lignes de « Pyruvate carboxylase », où l'étiquette du bouton diffère volontairement du texte du schéma).
+- Les éléments portent encore des attributs `data-s` et des classes `.only` hérités de la première version animée : en mode quiz, `data-s` n'est plus utilisé ; les éléments `.only` restent masqués sauf s'ils ont aussi la classe `.qkeep`.
 
 ## 4. Fonctionnement de `index.html`
 
-- **Voies** : `renderVoie()` construit le schéma ; `applyStep()` pose les classes d'état, met à jour la barre de progression, le texte et les étiquettes ; `moveCam()` anime la `viewBox` vers la zone `foc` de l'étape (effet de zoom/caméra, coupé si `prefers-reduced-motion`). Navigation : segments de progression, boutons, lecture auto (3,6 s par étape), balayage du schéma, flèches du clavier. Colonne latérale : « À retenir », 3 « Pièges des annales » tirés au hasard (propositions fausses du thème), boutons « S'entraîner », code couleur.
-- **Annales** : filtre par thème ou « À revoir » (questions ratées à la dernière tentative). Le nombre de cases cochées est contrôlé selon la consigne (LA = choix unique). Après validation : chaque item est marqué juste coché / à cocher (oublié) / coché à tort, avec son explication. Fin de série : score et accès aux erreurs.
-- **Vrai/faux** : tirage aléatoire sans répétition récente ; réponse par boutons, balayage de la carte (droite = vrai, gauche = faux) ou clavier (← / →, Entrée). Série et record affichés dans l'en-tête.
-- **Mémorisation** : `localStorage` clé `metabo-v1` → `{ann: {id: 1|0}, best}` (accès protégé par try/catch). Remise à zéro dans la carte « Ma progression ».
+- **Schémas** : `renderVoie()` construit le schéma et remplace le texte des étiquettes du quiz par « ? » (texte d'origine gardé dans `qOrig`) ; `askQ()` met en évidence l'étiquette demandée (`.qcur`), cadre la caméra dessus (`focusBox()` + `moveCam()`, zoom animé coupé si `prefers-reduced-motion`) et affiche 4 choix dans la barre d'actions (touches 1 à 4 au clavier). Bonne réponse : l'étiquette réapparaît (`.qok` du premier coup, `.qlate` après erreur) et la question suivante arrive seule ; mauvaise réponse : le bouton est grisé et on réessaie. Bouton « Tout voir » pour dézoomer. Fin : score « du premier coup », étiquettes ratées, meilleur score enregistré. Colonne latérale : « Mes schémas » (meilleur score de chaque schéma) et accès aux QCM / vrai-faux du thème.
+- **Annales** : filtre par thème ou « À revoir » (questions ratées à la dernière tentative). Le nombre de cases cochées est contrôlé selon la consigne (LA = choix unique). Après validation : ✓ coché juste, ✗ coché à tort, cadre pointillé = à cocher ; bouton « Pourquoi ? » (explication) sur les seules erreurs. Fin de série : score et accès aux erreurs.
+- **Vrai/faux** : tirage aléatoire sans répétition récente ; réponse par boutons, balayage de la carte (droite = vrai, gauche = faux) ou clavier (← / →, Entrée). Juste : carte suivante après 0,85 s. Faux : explication et bouton « Suivante ». Série et record dans l'en-tête.
+- **Mémorisation** : `localStorage` clé `metabo-v1` → `{ann: {id: 1|0}, best, sch: {thème: meilleur score}}` (accès protégé par try/catch). Remise à zéro des annales dans la carte « Ma progression ».
 - **Liens directs** : `#annales`, `#vrai-faux`, ou une voie : `#transport`, `#glycolyse`, `#pyruvate`, `#krebs`, `#chaine`, `#coenzymes`, `#regulation`, `#bilan`.
 - Les marqueurs de flèches sont définis une seule fois dans un SVG caché en haut du `body` (partagés par tous les schémas).
 
 ## 5. Design et responsive (mobile d'abord)
 
-Mêmes principes que l'appli Acides aminés : barre d'application collante, rangée de puces défilante, carte principale, **barre d'actions fixe** dans la zone du pouce, **barre d'onglets** (Voies / Annales / Vrai-Faux). `syncBars()` mesure la barre d'actions fixe pour ne jamais masquer le bas de page.
+Mêmes principes que l'appli Acides aminés : barre d'application collante, rangée de puces défilante, carte principale, **barre d'actions fixe** dans la zone du pouce (les 4 choix des schémas y sont en grille 2 × 2), **barre d'onglets** (Schémas / Annales / Vrai-Faux). `syncBars()` mesure la barre d'actions fixe pour ne jamais masquer le bas de page.
 
-- Palette FormaScience uniquement (ou plus clair) : vert sauge `#A6AB99` (marque, étape en cours, juste), bleu profond `#2B3742` (texte, NAD), rose nude `#C2A594` (FAD, faux), miel doré `#C2A05A` (ATP, oublis).
+- Palette FormaScience uniquement (ou plus clair) : vert sauge `#A6AB99` (marque, juste du premier coup), bleu profond `#2B3742` (texte, NAD), rose nude `#C2A594` (FAD, faux), miel doré `#C2A05A` (ATP, étiquette demandée, juste après erreur, oublis).
 - Code couleur des schémas : ATP/GTP = miel ; NAD⁺/NADH,H⁺ = bleu ; FAD/FADH₂ = rose ; CO₂, H₂O, O₂ = sauge. Flèche simple = irréversible, double = réversible, « ● » = enzyme allostérique.
 - **Mode sombre** automatique (`prefers-color-scheme: dark`).
 - **≥ 960 px** : deux colonnes, sélecteur de mode en haut, barre d'actions sous la carte, onglets masqués. **Téléphone à l'horizontale** : barre d'actions intégrée, onglets compacts.
