@@ -2,7 +2,7 @@
    Pages HTML : réseau d'abord (pour recevoir les mises à jour), cache en secours.
    Autres fichiers : cache d'abord, rafraîchi en arrière-plan.
    Incrémenter VERSION à chaque changement des fichiers listés dans SHELL. */
-var VERSION = "v4";
+var VERSION = "v5";
 var CACHE = "metabo-" + VERSION;
 var SHELL = [
   "/",
