@@ -256,25 +256,67 @@ function buildChaine(){
 /* =====================================================================
    6. Coenzymes
    ===================================================================== */
-var CO_ROWS = [
-  ["NAD⁺", "NADH,H⁺", "nad", "Vitamine B3", "Cosubstrat"],
-  ["FAD", "FADH₂", "fad", "Vitamine B2", "Groupement prosthétique"],
-  ["Ubiquinone (Q)", "Ubiquinol (QH₂)", "gas", "Liposoluble", "Transporteur mobile"],
-  ["CoA-SH", "Acétyl-CoA", "sub", "Vitamine B5", "Transfert de groupement"]
-];
+function hexP(cx, cy, r){ var p = []; for (var i = 0; i < 6; i++){ var t = Math.PI / 3 * i - Math.PI / 2; p.push(f1(cx + r * Math.cos(t)) + "," + f1(cy + r * Math.sin(t))); } return p.join(" "); }
+function HEX(cx, cy, r, fill, line){ return "<polygon points=\"" + hexP(cx, cy, r) + "\" fill=\"" + fill + "\" stroke=\"" + line + "\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>"; }
+function ELEC(pts){ var r = ""; for (var i = 0; i < pts.length; i++) r += "<circle cx=\"" + pts[i][0] + "\" cy=\"" + pts[i][1] + "\" r=\"4\" class=\"elec\"/>"; return r; }
+/* NAD : nicotinamide + adénine reliées par deux phosphates */
+function nadIcon(cx, cy, red){
+  var s = "<path d=\"M" + (cx - 9) + " " + cy + " H" + (cx + 9) + "\" stroke=\"var(--nad)\" stroke-width=\"2\"/>";
+  s += "<circle cx=\"" + (cx - 3) + "\" cy=\"" + cy + "\" r=\"3.2\" fill=\"var(--atp)\"/><circle cx=\"" + (cx + 4) + "\" cy=\"" + cy + "\" r=\"3.2\" fill=\"var(--atp)\"/>";
+  s += HEX(cx - 24, cy, 15, "var(--nad-soft)", "var(--nad)") + HEX(cx + 24, cy, 15, "var(--surface)", "var(--nad)");
+  if (red) s += ELEC([[cx - 30, cy - 3], [cx - 19, cy + 4]]);
+  return s;
+}
+/* FAD : cycle flavine (3 cycles) fixé sur son enzyme */
+function fadIcon(cx, cy, red){
+  var s = "<ellipse cx=\"" + cx + "\" cy=\"" + (cy + 4) + "\" rx=\"62\" ry=\"30\" fill=\"#efe8f2\" stroke=\"#b9a5c4\" stroke-width=\"1.4\"/>";
+  s += HEX(cx - 23, cy, 13, "var(--fad-soft)", "var(--fad)") + HEX(cx, cy, 13, "var(--fad-soft)", "var(--fad)") + HEX(cx + 23, cy, 13, "var(--fad-soft)", "var(--fad)");
+  if (red) s += ELEC([[cx - 4, cy - 4], [cx + 5, cy + 5]]);
+  return s;
+}
+/* ubiquinone : cycle + longue queue dans la membrane */
+function qIcon(cx, cy, red){
+  var s = "<path d=\"M" + (cx - 14) + " " + cy + " l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6\" fill=\"none\" stroke=\"var(--gas)\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>";
+  s += HEX(cx - 30, cy, 15, "var(--gas-soft)", "var(--gas)");
+  if (red) s += ELEC([[cx - 35, cy - 3], [cx - 25, cy + 4]]);
+  return s;
+}
+/* coenzyme A : chaîne terminée par –SH, ou portant l'acétyle (2 C) */
+function coaIcon(cx, cy, acetyl){
+  var s = "<path d=\"M" + (cx - 50) + " " + (cy + 4) + " l10 -8 l10 8 l10 -8 l10 8 l10 -8 l10 8\" fill=\"none\" stroke=\"var(--ink-3)\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>";
+  s += "<circle cx=\"" + (cx - 54) + "\" cy=\"" + (cy + 4) + "\" r=\"7\" fill=\"var(--surface)\" stroke=\"var(--ink-3)\" stroke-width=\"1.8\"/>";
+  s += "<text x=\"" + (cx + 22) + "\" y=\"" + (cy + 9) + "\" text-anchor=\"middle\" class=\"b\" style=\"font-size:13px\">" + (acetyl ? "S" : "SH") + "</text>";
+  if (acetyl) s += "<path d=\"M" + (cx + 30) + " " + (cy + 4) + " H" + (cx + 40) + "\" stroke=\"var(--ink-3)\" stroke-width=\"2\"/><circle cx=\"" + (cx + 46) + "\" cy=\"" + (cy + 4) + "\" r=\"7\" class=\"carb\"/><circle cx=\"" + (cx + 61) + "\" cy=\"" + (cy + 4) + "\" r=\"7\" class=\"carb\"/>";
+  return s;
+}
+/* protéine (apoenzyme) avec une poche pour le coenzyme */
+function apoIcon(cx, cy, withCo){
+  var s = "<path d=\"M" + (cx + 26) + " " + (cy - 16) + " A31 31 0 1 0 " + (cx + 26) + " " + (cy + 16) + " L" + (cx + 6) + " " + cy + " Z\" fill=\"#e9def0\" stroke=\"#aa8eb7\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>";
+  if (withCo) s += HEX(cx + 17, cy, 9, "var(--nad-soft)", "var(--nad)");
+  return s;
+}
 function buildCoenzymes(){
-  /* une carte par coenzyme : forme oxydée ⇄ forme réduite, puis origine et rôle dans deux cases alignées */
-  var s = "";
-  for (var i = 0; i < 4; i++){
-    var r = CO_ROWS[i], top = 8 + i * 106;
-    s += Z(6, top, 388, 96, "z-band", 16);
-    s += N("co" + i + "a", 105, top + 26, 170, r[0], null, {h:34, fs:13, cls:"k-" + r[2]}) + N("co" + i + "b", 295, top + 26, 170, r[1], null, {h:34, fs:13, cls:"k-" + r[2]});
-    s += L("M192 " + (top + 26) + " H208", null, {two:i < 3});
-    s += N("ci" + i + "0", 105, top + 70, 170, r[3], null, {h:28, fs:12, cls:"inf"}) + N("ci" + i + "1", 295, top + 70, 170, r[4], null, {h:28, fs:i == 1 || i == 3 ? 11 : 12, cls:"inf"});
+  var s = "", rows = [
+    {y:10, ic:nadIcon, a:"NAD⁺", b:"NADH,H⁺", t:"+ 2 e⁻ + 2 H⁺", two:1, c:["Vitamine B3", "Cosubstrat"]},
+    {y:138, ic:fadIcon, a:"FAD", b:"FADH₂", t:"+ 2 e⁻ + 2 H⁺", two:1, c:["Vitamine B2", "Groupement prosthétique"]},
+    {y:276, ic:qIcon, a:"Ubiquinone (Q)", b:"Ubiquinol (QH₂)", t:"+ 2 e⁻ + 2 H⁺", two:1, c:["Liposoluble", "Transporteur mobile"], mem:1},
+    {y:404, ic:coaIcon, a:"CoA-SH", b:"Acétyl-CoA", t:"+ acétyle (2 C)", two:0, c:["Vitamine B5", "Transfert de groupement"]}
+  ];
+  for (var i = 0; i < rows.length; i++){
+    var r = rows[i], cy = r.y + 40;
+    s += Z(6, r.y, 388, 120, "z-band", 18);
+    if (r.mem) s += "<rect x=\"6\" y=\"" + (cy - 16) + "\" width=\"388\" height=\"32\" fill=\"var(--atp-soft)\"/><path d=\"M6 " + (cy - 16) + " H394 M6 " + (cy + 16) + " H394\" stroke=\"var(--atp)\" stroke-width=\"1.4\" stroke-dasharray=\"3 3\"/>" + T(388, cy - 20, "membrane interne", null, {fs:9.5, cls:"mut", anchor:"end"});
+    s += r.ic(92, cy, false) + r.ic(312, cy, true);
+    s += L("M172 " + cy + " H228", null, {two:r.two}) + T(200, cy - 14, r.t, null, {fs:10.5, cls:"mut"});
+    if (r.two) s += ELEC([[194, cy + 12], [206, cy + 12]]);
+    s += T(92, r.y + 84, r.a, null, {cls:"b", fs:14, id:"co" + i + "a"}) + T(312, r.y + 84, r.b, null, {cls:"b", fs:14, id:"co" + i + "b"});
+    s += N("ci" + i + "0", 108, r.y + 104, 176, r.c[0], null, {h:24, fs:12, cls:"inf"}) + N("ci" + i + "1", 294, r.y + 104, 176, r.c[1], null, {h:24, fs:i == 1 || i == 3 ? 11.5 : 12, cls:"inf"});
   }
-  s += T(200, 456, "Holoenzyme =", null, {cls:"b", fs:13});
-  s += N("apo", 105, 488, 170, "Apoenzyme (protéine)", null, {h:34, fs:12, sub:"spécificité de substrat"}) + T(200, 494, "+", null, {cls:"b", fs:18});
-  s += N("coe", 295, 488, 170, "Coenzyme", null, {h:34, fs:12, sub:"type de réaction"});
+  /* holoenzyme */
+  s += apoIcon(76, 580, false) + T(150, 586, "+", null, {cls:"b", fs:22}) + HEX(200, 580, 13, "var(--nad-soft)", "var(--nad)") + T(250, 586, "=", null, {cls:"b", fs:22}) + apoIcon(318, 580, true);
+  s += T(76, 630, "Apoenzyme", null, {cls:"b", fs:13, id:"apo"}) + T(76, 645, "spécificité de substrat", null, {fs:10, cls:"mut"});
+  s += T(200, 630, "Coenzyme", null, {cls:"b", fs:13}) + T(200, 645, "type de réaction", null, {fs:10, cls:"mut"});
+  s += T(318, 630, "Holoenzyme", null, {cls:"b", fs:13});
   return s;
 }
 
@@ -308,31 +350,49 @@ function buildRegulation(){
 /* =====================================================================
    8. Bilan énergétique
    ===================================================================== */
-var BIL = [
-  {t:"Glycolyse", s:"cytosol", b:[["atp", "2 ATP"], ["nad", "2 NADH,H⁺"]], n:"6–8"},
-  {t:"Pyruvate → acétyl-CoA", s:"matrice · ×2", b:[["nad", "2 NADH,H⁺"], ["gas", "2 CO₂"]], n:"6"},
-  {t:"Cycle de Krebs ×2", s:"matrice", b:[["nad", "6 NADH,H⁺"], ["fad", "2 FADH₂"], ["atp", "2 GTP"], ["gas", "4 CO₂"]], n:"24"},
-  {t:"Chaîne respiratoire", s:"membrane interne", b:[["nad", "NADH,H⁺ → 3 ATP"], ["fad", "FADH₂ → 2 ATP"]]},
-  {t:"Oxydation complète", s:"glucose + 6 O₂", b:[["gas", "6 CO₂ + 6 H₂O"]], n:"36/38", tot:1},
-  {t:"Anaérobiose", s:"sans O₂", b:[["sub", "2 lactates"]], n:"2"}
-];
+/* pièce d'ATP : nombre au centre */
+function COIN(cx, cy, r, id, n){
+  return "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"" + r + "\" class=\"bub\"/><circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"" + (r - 5) + "\" fill=\"none\" stroke=\"var(--atp)\" stroke-width=\"1\" stroke-dasharray=\"2 3\"/>" +
+    "<text" + at({id:id, x:cx, y:cy + 4, "text-anchor":"middle", "class":"b bubn", style:"font-size:" + (n.length > 3 ? 14 : 17) + "px"}) + ">" + n + "</text>" +
+    "<text" + at({x:cx, y:cy + r - 9, "text-anchor":"middle", "class":"mut", style:"font-size:9px"}) + ">ATP</text>";
+}
+/* chaîne de carbones */
+function CARB(x, y, n){ var s = "<path d=\"M" + x + " " + y + " H" + (x + (n - 1) * 14) + "\" stroke=\"var(--ink-3)\" stroke-width=\"2\"/>"; for (var i = 0; i < n; i++) s += "<circle cx=\"" + (x + i * 14) + "\" cy=\"" + y + "\" r=\"5.5\" class=\"carb\"/>"; return s; }
 function buildBilan(){
-  /* une ligne par étape : nom en grand, cofacteurs en dessous, nombre d'ATP à droite */
   var s = "";
-  for (var i = 0; i < BIL.length; i++){
-    var r = BIL[i], y = 6 + i * 82;
-    s += "<g" + at({"class":"row" + (r.tot ? " tot" : "")}) + "><rect" + at({"class":"box", x:6, y:y, width:388, height:74, rx:16}) + "/>";
-    s += "<text" + at({x:20, y:y + 25, "class":"b", style:"font-size:15px"}) + ">" + r.t + "</text>";
-    s += "<text" + at({x:20 + tw(r.t, 15) + 8, y:y + 25, "class":"mut", style:"font-size:11px"}) + ">" + r.s + "</text>";
-    var bx = 20;
-    for (var j = 0; j < r.b.length; j++){
-      var w = tw(r.b[j][1], 12) + 16;
-      s += B(bx + w / 2, y + 52, r.b[j][1], r.b[j][0], null, {id:"bb" + i + j, fs:12});
-      bx += w + 6;
-    }
-    if (r.n) s += "<circle" + at({"class":"bub", cx:354, cy:y + 37, r:28}) + "/><text" + at({id:"bn" + i, x:354, y:y + 40, "text-anchor":"middle", "class":"b bubn", style:"font-size:" + (r.n.length > 3 ? 14 : 18) + "px"}) + ">" + r.n + "</text><text" + at({x:354, y:y + 55, "text-anchor":"middle", style:"font-size:9.5px", "class":"mut"}) + ">ATP</text>";
-    s += "</g>";
-  }
+  s += "<defs><radialGradient id=\"mito-g\" cx=\"50%\" cy=\"45%\" r=\"70%\"><stop offset=\"0\" stop-color=\"#fdf3ec\"/><stop offset=\"1\" stop-color=\"#f8dcc6\"/></radialGradient></defs>";
+  /* ---- partie 1 : cytosol ---- */
+  s += "<rect x=\"6\" y=\"6\" width=\"388\" height=\"244\" rx=\"22\" fill=\"#f6f8f1\" stroke=\"#a6ab99\" stroke-width=\"1.8\"/>" + ZL(20, 26, "CYTOSOL");
+  s += HEX(70, 62, 20, "var(--surface)", "var(--ink-3)") + T(70, 67, "6 C", null, {cls:"b", fs:11}) + T(100, 67, "Glucose", null, {cls:"b", fs:14, anchor:"start"});
+  s += L("M70 86 V140", null) + T(80, 116, "Glycolyse", null, {fs:12, cls:"enz b", anchor:"start"});
+  s += CARB(40, 158, 3) + CARB(40, 176, 3) + T(90, 172, "2 pyruvates", null, {cls:"b", fs:13, anchor:"start"});
+  s += B(196, 98, "2 ATP", "atp", null, {id:"bb00", fs:12}) + B(212, 126, "2 NADH,H⁺", "nad", null, {id:"bb01", fs:12});
+  s += COIN(338, 110, 28, "bn0", "6–8") + T(338, 154, "avec les navettes", null, {fs:9.5, cls:"mut"});
+  /* fermentation lactique */
+  s += L("M180 168 H244", null) + T(212, 160, "sans O₂", null, {fs:10.5, cls:"mut"}) + N("lacb", 284, 168, 76, "2 lactates", null, {h:26, fs:12});
+  s += COIN(358, 206, 22, "bn5", "2");
+  s += T(70, 238, "↓ vers la mitochondrie", null, {fs:11, cls:"mut", anchor:"start"});
+  /* ---- partie 2 : mitochondrie ---- */
+  s += "<path d=\"M18 300 C18 272 60 264 200 264 C340 264 382 272 382 300 V494 C382 522 340 530 200 530 C60 530 18 522 18 494 Z\" fill=\"url(#mito-g)\" stroke=\"#c98a7a\" stroke-width=\"2.2\"/>";
+  s += "<path d=\"M28 304 C28 282 66 274 200 274 C334 274 372 282 372 304 V490 C372 512 334 520 200 520 C66 520 28 512 28 490 Z\" fill=\"none\" stroke=\"#d9a796\" stroke-width=\"1.2\"/>";
+  s += ZL(40, 296, "MITOCHONDRIE");
+  /* PDH */
+  s += CARB(46, 320, 3) + L("M68 330 V352", null) + CARB(46, 364, 2) + T(80, 368, "2 acétyl-CoA", null, {cls:"b", fs:12.5, anchor:"start"});
+  s += B(226, 324, "2 NADH,H⁺", "nad", null, {id:"bb10", fs:12}) + B(226, 352, "2 CO₂", "gas", null, {id:"bb11", fs:12});
+  s += COIN(336, 338, 24, "bn1", "6");
+  /* cycle de Krebs */
+  s += "<circle cx=\"70\" cy=\"426\" r=\"28\" fill=\"var(--surface)\" stroke=\"var(--brand)\" stroke-width=\"4\"/><path d=\"M93 410 l6 -9 l3 11 z\" fill=\"var(--brand)\"/>" + T(70, 424, "Krebs", null, {cls:"b", fs:11.5}) + T(70, 438, "×2", null, {cls:"b", fs:11.5});
+  s += B(156, 408, "6 NADH,H⁺", "nad", null, {id:"bb20", fs:12}) + B(238, 408, "2 FADH₂", "fad", null, {id:"bb21", fs:12});
+  s += B(146, 438, "2 GTP", "atp", null, {id:"bb22", fs:12}) + B(204, 438, "4 CO₂", "gas", null, {id:"bb23", fs:12});
+  s += COIN(336, 422, 26, "bn2", "24");
+  /* chaîne respiratoire (membrane interne avec les complexes) */
+  s += "<rect x=\"36\" y=\"460\" width=\"328\" height=\"16\" fill=\"var(--atp-soft)\" stroke=\"var(--atp)\" stroke-width=\"1\"/>";
+  var cols = ["#8fa589", "#c2a05a", "#a58cb1", "#bd7b75"];
+  for (var i = 0; i < 4; i++) s += "<ellipse cx=\"" + (70 + i * 34) + "\" cy=\"468\" rx=\"10\" ry=\"14\" fill=\"" + cols[i] + "\" opacity=\".85\"/>";
+  s += "<ellipse cx=\"230\" cy=\"468\" rx=\"9\" ry=\"14\" fill=\"#a58cb1\"/><circle cx=\"230\" cy=\"490\" r=\"8\" fill=\"#a58cb1\"/>";
+  s += B(118, 500, "NADH,H⁺ → 3 ATP", "nad", null, {id:"bb30", fs:11.5}) + B(286, 500, "FADH₂ → 2 ATP", "fad", null, {id:"bb31", fs:11.5});
+  /* total */
+  s += COIN(200, 566, 30, "bn4", "36/38") + T(244, 570, "par glucose", null, {fs:12, cls:"b", anchor:"start"}) + T(156, 570, "+ 6 CO₂", null, {fs:11.5, cls:"mut", anchor:"end"});
   return s;
 }
 
@@ -431,7 +491,7 @@ var VOIES = [
    ["catps", "num", "ATP synthase", ["ATP synthase", "Complexe II", "Pyruvate kinase", "Na⁺/K⁺-ATPase"], "Quelle enzyme ?"],
    ["cb-atp", "cof", "ADP → ATP", ["ADP → ATP", "ATP → ADP", "GDP → GTP", "NADH → NAD⁺"], "Quelle réaction ?"]
   ]},
- {k:"co", t:"Coenzymes", vb:[0, 0, 400, 524], build:buildCoenzymes,
+ {k:"co", t:"Coenzymes", vb:[0, 0, 400, 652], build:buildCoenzymes, parts:[{vb:[0, 4, 400, 262]}, {vb:[0, 270, 400, 382]}], split:[6],
   quiz:[
    ["co0b", "cof", "NADH,H⁺", ["NADH,H⁺", "NADP⁺", "FADH₂", "NAD"], "Forme réduite ?"],
    ["ci00", "vit", "Vitamine B3"],
@@ -442,7 +502,7 @@ var VOIES = [
    ["co2b", "cof", "Ubiquinol (QH₂)", ["Ubiquinol (QH₂)", "Cytochrome c", "FADH₂", "NADH,H⁺"], "Forme réduite ?"],
    ["ci30", "vit", "Vitamine B5"],
    ["ci31", "role", "Transfert de groupement"],
-   ["apo", "num", "Apoenzyme (protéine)", ["Apoenzyme (protéine)", "Coenzyme", "Substrat", "Vitamine"], "Qui porte la spécificité de substrat ?"]
+   ["apo", "num", "Apoenzyme", ["Apoenzyme", "Coenzyme", "Substrat", "Vitamine"], "Qui porte la spécificité de substrat ?"]
   ]},
  {k:"reg", t:"Régulation", vb:[0, 0, 400, 532], build:buildRegulation,
   quiz:[
@@ -455,17 +515,17 @@ var VOIES = [
    ["rpfkn", "num", "− ATP · citrate", ["− ATP · citrate", "− AMP · F-2,6-bisP", "− insuline", "− glucose"], "Inhibiteurs de la PFK-1 ?"],
    ["epk", "enz", "Pyruvate kinase", ["Pyruvate kinase", "PFK-1", "Hexokinase", "Pyruvate DH"]]
   ]},
- {k:"bil", t:"Bilan énergétique", vb:[0, 0, 400, 498], build:buildBilan,
+ {k:"bil", t:"Bilan énergétique", vb:[0, 0, 400, 600], build:buildBilan, parts:[{vb:[0, 2, 400, 252]}, {vb:[0, 258, 400, 342]}], split:[2],
   quiz:[
    ["bb00", "atp", "2 ATP", ["2 ATP", "4 ATP", "1 ATP", "0 ATP"], "Glycolyse : ATP nets ?"],
    ["bn0", "num", "6–8", ["6–8", "2", "4", "12"], "Glycolyse en aérobiose ?"],
-   ["bb11", "cof", "2 CO₂", ["2 CO₂", "1 CO₂", "4 CO₂", "0 CO₂"], "Combien de CO₂ ?"],
+   ["bn5", "num", "2", ["2", "4", "6", "0"], "Sans O₂ : combien d’ATP ?"],
+   ["bb11", "cof", "2 CO₂", ["2 CO₂", "1 CO₂", "4 CO₂", "0 CO₂"], "Pyruvate → acétyl-CoA : CO₂ ?"],
    ["bn1", "num", "6", ["6", "3", "2", "12"], "Combien d’ATP ?"],
-   ["bb21", "cof", "2 FADH₂", ["2 FADH₂", "1 FADH₂", "6 FADH₂", "4 FADH₂"], "Pour 2 tours ?"],
-   ["bn2", "num", "24", ["24", "12", "36", "16"], "Combien d’ATP ?"],
+   ["bb21", "cof", "2 FADH₂", ["2 FADH₂", "1 FADH₂", "6 FADH₂", "4 FADH₂"], "Krebs ×2 : FADH₂ ?"],
+   ["bn2", "num", "24", ["24", "12", "36", "16"], "Krebs ×2 : combien d’ATP ?"],
    ["bb30", "cof", "NADH,H⁺ → 3 ATP", ["NADH,H⁺ → 3 ATP", "NADH,H⁺ → 2 ATP", "NADH,H⁺ → 1 ATP", "NADH,H⁺ → 4 ATP"], "Rendement d’un NADH,H⁺ ?"],
    ["bb31", "cof", "FADH₂ → 2 ATP", ["FADH₂ → 2 ATP", "FADH₂ → 3 ATP", "FADH₂ → 1 ATP", "FADH₂ → 4 ATP"], "Rendement d’un FADH₂ ?"],
-   ["bn4", "num", "36/38", ["36/38", "30/32", "24", "2"], "Total par glucose ?"],
-   ["bn5", "num", "2", ["2", "4", "6", "0"], "Sans O₂ ?"]
+   ["bn4", "num", "36/38", ["36/38", "30/32", "24", "2"], "Total par glucose ?"]
   ]}
 ];
