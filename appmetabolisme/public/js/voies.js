@@ -42,8 +42,8 @@ function T(x, y, txt, s, o){
 }
 /* pastille de cofacteur : kind = atp | nad | fad | gas | sub */
 function B(cx, cy, txt, kind, s, o){
-  o = o || {}; var w = tw(txt, 11) + 16;
-  return "<g" + at({"class": el("badge k-" + kind + (o.cls ? " " + o.cls : ""), s), id:o.id, "data-s":sv(s)}) + "><rect" + at({x:cx - w / 2, y:cy - 10, width:w, height:20, rx:10}) + "/><text" + at({x:cx, y:cy + 4, "text-anchor":"middle"}) + ">" + txt + "</text></g>";
+  o = o || {}; var fs = o.fs || 11, w = tw(txt, fs) + 16, h = fs + 10;
+  return "<g" + at({"class": el("badge k-" + kind + (o.cls ? " " + o.cls : ""), s), id:o.id, "data-s":sv(s)}) + "><rect" + at({x:cx - w / 2, y:cy - h / 2, width:w, height:h, rx:h / 2}) + "/><text" + at({x:cx, y:cy + fs * 0.36, "text-anchor":"middle", style:o.fs ? "font-size:" + fs + "px" : null}) + ">" + txt + "</text></g>";
 }
 /* chiffre cerclé (schéma d'annale) */
 function NUM(cx, cy, n){ return "<g class=\"num\"><circle" + at({cx:cx, cy:cy, r:11}) + "/><text" + at({x:cx, y:cy + 4.5, "text-anchor":"middle"}) + ">" + n + "</text></g>"; }
@@ -123,27 +123,29 @@ function buildGlycolyse(){
    3. Devenir du pyruvate
    ===================================================================== */
 function buildPyruvate(){
+  /* vertical : cytosol en haut, membrane, matrice mitochondriale en bas */
   var s = "";
-  s += Z(0, 0, 248, 360, "z-cyto", 14) + Z(262, 0, 218, 360, "z-mito", 14) + Z(248, 0, 14, 360, "z-mem");
-  s += ZL(12, 22, "CYTOSOL") + ZL(470, 22, "MITOCHONDRIE (matrice)", "end");
-  s += N("glc", 110, 56, 110, "Glucose", null) + L("M122 72 L144 158", null) + T(140, 116, "glycolyse", null, {anchor:"start", fs:10, cls:"mut"});
-  s += N("pyr", 150, 175, 120, "Pyruvate", "1 2 3 4 5 7", {sub:"3 C"});
+  s += Z(0, 0, 400, 232, "z-cyto", 14) + Z(0, 244, 400, 216, "z-mito", 14) + Z(0, 232, 400, 12, "z-mem");
+  s += ZL(12, 18, "CYTOSOL") + ZL(12, 452, "MITOCHONDRIE (matrice)");
+  s += N("glc", 200, 36, 130, "Glucose", null, {fs:14}) + L("M200 52 V93", null) + T(208, 78, "glycolyse", null, {anchor:"start", fs:11.5, cls:"mut"});
+  s += N("pyr", 200, 110, 150, "Pyruvate", null, {fs:15});
   /* fermentation lactique */
-  s += N("lac", 65, 300, 100, "Lactate", "1 7") + L("M120 191 L78 284", "1", {two:true}) + T(88, 240, "LDH", "1", {anchor:"end", cls:"enz", id:"p-ldh"});
-  s += B(65, 338, "NADH,H⁺ → NAD⁺", "nad", "1 7", {id:"p-ldhb"});
-  /* alanine */
-  s += N("ala", 200, 300, 96, "Alanine", "5") + L("M172 191 L196 284", "5", {two:true}) + T(176, 240, "ALAT", "5", {anchor:"end", cls:"enz", id:"p-alat"}) + T(176, 253, "transamination", "5", {anchor:"end", fs:9});
+  s += L("M150 124 L96 160", null, {two:true}) + T(112, 132, "LDH", null, {anchor:"end", fs:13, cls:"enz b", id:"p-ldh"});
+  s += N("lac", 70, 176, 112, "Lactate", null, {fs:14}) + B(78, 208, "NADH,H⁺ → NAD⁺", "nad", null, {id:"p-ldhb", fs:11.5});
+  /* transamination */
+  s += L("M250 124 L304 160", null, {two:true}) + T(288, 132, "ALAT", null, {anchor:"start", fs:13, cls:"enz b", id:"p-alat"});
+  s += N("ala", 330, 176, 112, "Alanine", null, {fs:14});
   /* entrée dans la mitochondrie */
-  s += L("M211 175 H274", "2") + N("mpc", 255, 175, 22, "", "2", {h:34, rx:8, cls:"tp"}) + T(255, 150, "transporteur", "2", {fs:9});
-  /* PDH */
-  s += N("acoa", 360, 100, 120, "Acétyl-CoA", "3 6", {sub:"2 C"}) + L("M278 166 L312 117", "3") + T(300, 160, "Pyruvate DH", "3", {anchor:"start", cls:"enz", id:"p-pdh"});
-  s += B(332, 184, "NADH,H⁺", "nad", "3 7", {id:"p-nadh"}) + B(332, 208, "CO₂", "gas", "3 7", {id:"p-co2"});
-  /* pyruvate carboxylase */
-  s += N("oaa", 360, 300, 124, "Oxaloacétate", "4 6", {sub:"4 C"}) + L("M278 188 L318 283", "4") + T(306, 236, ["Pyruvate", "carboxylase"], "4", {anchor:"start", fs:10.5, cls:"enz", id:"p-pc"});
-  s += B(372, 266, "CO₂ + ATP", "atp", "4");
+  s += L("M200 126 V272", null) + N("mpc", 200, 238, 44, "", null, {h:26, rx:8, cls:"tp"}) + T(228, 242, "transporteur", null, {anchor:"start", fs:10.5, cls:"mut"});
+  /* PDH et pyruvate carboxylase */
+  s += L("M192 276 L126 304", null) + T(14, 284, "Pyruvate DH", null, {anchor:"start", fs:13, cls:"enz b", id:"p-pdh"});
+  s += L("M208 276 L274 304", null) + T(388, 276, ["Pyruvate", "carboxylase"], null, {anchor:"end", fs:12.5, cls:"enz b", id:"p-pc"});
+  s += N("acoa", 100, 322, 140, "Acétyl-CoA", null, {fs:14}) + N("oaa", 300, 322, 140, "Oxaloacétate", null, {fs:14});
+  s += B(56, 358, "NADH,H⁺", "nad", null, {id:"p-nadh", fs:11.5}) + B(56, 384, "CO₂", "gas", null, {id:"p-co2", fs:11.5});
+  s += B(338, 362, "CO₂ + ATP", "atp", null, {fs:11.5});
   /* cycle de Krebs */
-  s += "<g" + at({"class":"el node krebsc", "data-s":"6"}) + "><circle" + at({cx:432, cy:205, r:30}) + "/><text" + at({x:432, y:209.5, "text-anchor":"middle", style:"font-size:12px"}) + ">Krebs</text></g>";
-  s += L("M398 116 L420 174", "6") + L("M398 285 L420 236", "6");
+  s += L("M128 338 L178 398", null) + L("M272 338 L222 398", null);
+  s += "<g class=\"node krebsc\"><circle" + at({cx:200, cy:418, r:30}) + "/><text" + at({x:200, y:423, "text-anchor":"middle", style:"font-size:13px"}) + ">Krebs</text></g>";
   return s;
 }
 
@@ -194,43 +196,39 @@ function buildKrebs(fig){
    5. Chaîne respiratoire et ATP synthase
    ===================================================================== */
 function cplx(id, x, y, w, h, lab, sub, s, shape){
-  var r = "<g" + at({"class":"el node cplx", id:id, "data-s":s}) + ">";
+  var r = "<g" + at({"class":"node cplx", id:id}) + ">";
   if (shape == "c") r += "<circle" + at({cx:x, cy:y, r:w}) + "/>";
   else if (shape == "e") r += "<ellipse" + at({cx:x, cy:y, rx:w, ry:h}) + "/>";
-  else r += "<rect" + at({x:x, y:y, width:w, height:h, rx:14}) + "/>";
+  else r += "<rect" + at({x:x, y:y, width:w, height:h, rx:12}) + "/>";
   var cx = shape ? x : x + w / 2, cy = shape ? y : y + h / 2;
-  r += "<text" + at({x:cx, y:cy + (shape ? 5 : 2), "text-anchor":"middle", "class":"b", style:"font-size:" + (shape ? 14 : 22) + "px"}) + ">" + lab + "</text>";
-  if (sub) r += "<text" + at({x:cx, y:cy + 20, "text-anchor":"middle", style:"font-size:8.5px"}) + ">" + sub + "</text>";
+  r += "<text" + at({x:cx, y:cy + (shape ? 5 : 6), "text-anchor":"middle", "class":"b", style:"font-size:" + (shape ? 14 : 20) + "px"}) + ">" + lab + "</text>";
   return r + "</g>";
 }
 function buildChaine(){
   var s = "";
-  s += Z(0, 0, 560, 112, "z-ims") + Z(0, 112, 560, 60, "z-mem2") + Z(0, 172, 560, 168, "z-mat");
-  s += "<path class=\"zone memline\" d=\"M0 116 H560 M0 168 H560\"/>";
-  s += ZL(10, 20, "ESPACE INTERMEMBRANAIRE") + ZL(10, 330, "MATRICE") + T(424, 146, ["membrane", "interne"], null, {fs:9, cls:"mut"});
-  s += cplx("c1", 22, 90, 70, 108, "I", "NADH DH", "1");
-  s += cplx("c2", 108, 130, 56, 68, "II", "succ. DH", "2");
-  s += cplx("cq", 190, 142, 17, 13, "Q", "", "1 2 3 4", "e");
-  s += cplx("c3", 214, 90, 66, 108, "III", "", "4");
-  s += cplx("cc", 305, 98, 15, 0, "c", "", "4 5 6", "c");
-  s += cplx("c4", 330, 90, 66, 108, "IV", "cyt. c oxydase", "6");
-  /* ATP synthase */
-  s += "<g" + at({"class":"el node cplx atps", id:"catps", "data-s":"7"}) + "><rect" + at({x:452, y:104, width:40, height:76, rx:10}) + "/><rect" + at({x:466, y:180, width:12, height:26, rx:4}) + "/><ellipse" + at({cx:472, cy:236, rx:46, ry:30}) + "/><text" + at({x:472, y:240, "text-anchor":"middle", "class":"b", style:"font-size:10px"}) + ">ATP synthase</text></g>";
+  s += Z(0, 0, 400, 110, "z-ims") + Z(0, 110, 400, 56, "z-mem2") + Z(0, 166, 400, 164, "z-mat");
+  s += "<path class=\"zone memline\" d=\"M0 114 H400 M0 162 H400\"/>";
+  s += ZL(10, 18, "ESPACE INTERMEMBRANAIRE") + ZL(10, 320, "MATRICE");
+  s += cplx("c1", 8, 88, 62, 100, "I");
+  s += cplx("c2", 78, 128, 44, 60, "II");
+  s += cplx("cq", 140, 138, 14, 11, "Q", "", null, "e");
+  s += cplx("c3", 160, 88, 58, 100, "III");
+  s += cplx("cc", 240, 96, 13, 0, "c", "", null, "c");
+  s += cplx("c4", 262, 88, 58, 100, "IV");
+  s += "<g" + at({"class":"node cplx atps", id:"catps"}) + "><rect" + at({x:340, y:102, width:36, height:70, rx:9}) + "/><rect" + at({x:352, y:172, width:12, height:22, rx:4}) + "/><ellipse" + at({cx:358, cy:218, rx:40, ry:26}) + "/><text" + at({x:358, y:222, "text-anchor":"middle", "class":"b", style:"font-size:10px"}) + ">ATP synthase</text></g>";
   /* protons */
-  s += L("M57 88 V46", "1 8", {cls:"hp"}) + T(57, 36, "4 H⁺", "1 8", {cls:"b hpt", id:"h1"});
-  s += L("M247 88 V46", "4 8", {cls:"hp"}) + T(247, 36, "4 H⁺", "4 8", {cls:"b hpt", id:"h3"});
-  s += L("M363 88 V46", "6 8", {cls:"hp"}) + T(363, 36, "2 H⁺", "6 8", {cls:"b hpt", id:"h4"});
-  s += L("M472 44 V100", "7 8", {cls:"hp"}) + T(472, 36, "H⁺", "7 8", {cls:"b hpt"});
+  s += L("M39 86 V48", null, {cls:"hp"}) + T(39, 38, "4 H⁺", null, {cls:"b", fs:13, id:"h1"});
+  s += L("M189 86 V48", null, {cls:"hp"}) + T(189, 38, "4 H⁺", null, {cls:"b", fs:13, id:"h3"});
+  s += L("M291 86 V48", null, {cls:"hp"}) + T(291, 38, "2 H⁺", null, {cls:"b", fs:13, id:"h4"});
+  s += L("M358 44 V98", null, {cls:"hp"}) + T(358, 38, "H⁺", null, {cls:"b", fs:13});
   /* électrons */
-  s += L("M92 150 L171 144", "1 3", {cls:"ep"}) + L("M152 158 L177 151", "2 3", {cls:"ep"}) + L("M207 142 L240 142", "4", {cls:"ep"});
-  s += L("M262 104 L289 99", "4 5", {cls:"ep"}) + L("M320 101 L344 112", "5 6", {cls:"ep"}) + T(126, 125, "e⁻", "1 3", {fs:10, cls:"b"});
+  s += L("M70 140 L124 138", null, {cls:"ep"}) + L("M122 152 L130 146", null, {cls:"ep"}) + L("M154 138 L172 138", null, {cls:"ep"});
+  s += L("M218 100 L225 98", null, {cls:"ep"}) + L("M253 99 L268 108", null, {cls:"ep"});
   /* matrice */
-  s += L("M57 220 V200", "1") + B(57, 232, "NADH,H⁺ → NAD⁺", "nad", "1 8", {id:"cb-nad"});
-  s += L("M136 250 V200", "2") + B(136, 262, "FADH₂ → FAD", "fad", "2 8", {id:"cb-fad"}) + T(136, 288, "succinate → fumarate", "2", {fs:9, cls:"mut"});
-  s += L("M363 220 V200", "6") + B(363, 232, "½ O₂ + 2 H⁺ → H₂O", "gas", "6 8", {id:"cb-o2"});
-  s += B(472, 300, "ADP + Pi → ATP", "atp", "7 8", {id:"cb-atp"});
-  /* navettes (étape 9) */
-  s += B(150, 62, "NADH,H⁺ du cytosol", "nad", "9", {cls:"only"}) + T(150, 88, "✗ ne traverse pas → navettes", "9", {cls:"only b", fs:9.5});
+  s += B(48, 212, "NADH → NAD⁺", "nad", null, {id:"cb-nad", fs:11.5});
+  s += B(112, 248, "FADH₂ → FAD", "fad", null, {id:"cb-fad", fs:11.5});
+  s += B(284, 212, "O₂ → H₂O", "gas", null, {id:"cb-o2", fs:11.5});
+  s += B(356, 266, "ADP → ATP", "atp", null, {id:"cb-atp", fs:11.5});
   return s;
 }
 
@@ -263,30 +261,26 @@ function buildCoenzymes(){
    7. Régulation de la glycolyse
    ===================================================================== */
 function buildRegulation(){
+  /* vertical : les deux hormones en haut, la glycolyse et ses 3 enzymes en dessous ; flèches droites */
   var s = "";
-  s += Z(8, 30, 162, 300, "z-panc", 18) + T(89, 20, "PANCRÉAS · îlots de Langerhans", null, {cls:"zl", fs:9});
-  /* chaîne de la glycolyse simplifiée */
-  var P = [["Glucose", 40], ["Glucose-6-P", 110], ["Fructose-6-P", 180], ["Fructose-1,6-bisP", 250], ["Phosphoénolpyruvate", 320], ["Pyruvate", 390]];
-  for (var i = 0; i < P.length; i++) s += N("r" + i, 418, P[i][1], 128, P[i][0], null, {fs:P[i][0].length > 16 ? 10.5 : 12, h:28});
-  s += L("M418 55 V94", null) + L("M418 125 V164", null, {two:true}) + L("M418 195 V234", null) + L("M418 265 V304", null, {cls:"dots"}) + L("M418 335 V374", null);
+  s += T(200, 14, "PANCRÉAS · îlots de Langerhans", null, {cls:"zl", fs:10});
+  s += "<g class=\"box\"><rect" + at({x:10, y:24, width:182, height:108, rx:16}) + "/></g><g class=\"box\"><rect" + at({x:208, y:24, width:182, height:108, rx:16}) + "/></g>";
+  s += T(101, 48, "Cellules β", null, {cls:"b", fs:14, id:"rb"}) + N("ins", 101, 80, 140, "Insuline", null, {h:32, fs:14, cls:"hor-p"}) + T(101, 118, "hypoglycémiante", null, {fs:12.5, id:"rhypo"});
+  s += T(299, 48, "Cellules α", null, {cls:"b", fs:14, id:"ra"}) + N("gcg", 299, 80, 140, "Glucagon", null, {h:32, fs:14, cls:"hor-n"}) + T(299, 118, "hyperglycémiant", null, {fs:12.5, id:"rhyper"});
+  /* glycolyse */
+  var P = [["Glucose", 170], ["Glucose-6-P", 238], ["Fructose-6-P", 306], ["Fructose-1,6-bisP", 374], ["Phosphoénolpyruvate", 442], ["Pyruvate", 510]];
+  for (var i = 0; i < P.length; i++) s += N("r" + i, 312, P[i][1], 158, P[i][0], null, {fs:P[i][0].length > 16 ? 12 : 13.5, h:30});
+  s += L("M312 186 V221", null) + L("M312 254 V289", null, {two:true}) + L("M312 322 V357", null) + L("M312 390 V425", null, {cls:"dots"}) + L("M312 458 V493", null);
   /* enzymes allostériques */
-  s += N("ehk", 284, 75, 112, "Hexokinase", "1 3 4", {h:28, fs:12, cls:"enzp"}) + L("M340 75 H416", "1 3 4", {cls:"conn"});
-  s += N("epfk", 284, 215, 112, "PFK-1", "1 2 3 5", {h:28, fs:12, cls:"enzp"}) + L("M340 215 H416", "1 2 3 5", {cls:"conn"});
-  s += N("epk", 284, 355, 112, "Pyruvate kinase", "1 2 3 6", {h:28, fs:11.5, cls:"enzp"}) + L("M340 355 H416", "1 2 3 6", {cls:"conn"});
-  /* effecteurs allostériques */
-  s += T(284, 103, "− G6P (rétro-inhibition)", "3 4", {fs:9.5, cls:"neg"});
-  s += T(284, 243, "+ AMP · fructose-2,6-bisP", "3 5", {fs:9.5, cls:"pos", id:"rpfkp"}) + T(284, 256, "− ATP · citrate", "3 5", {fs:9.5, cls:"neg", id:"rpfkn"});
-  s += T(284, 383, "+ fructose-1,6-bisP", "3 6", {fs:9.5, cls:"pos"}) + T(284, 396, "− ATP", "3 6", {fs:9.5, cls:"neg"});
-  /* cellules β : insuline */
-  s += "<g" + at({"class":"el box", "data-s":"1"}) + "><rect" + at({x:20, y:44, width:138, height:110, rx:14}) + "/></g>";
-  s += T(89, 66, "Cellules β", "1", {cls:"b", fs:12, id:"rb"}) + N("ins", 89, 96, 104, "Insuline", "1", {h:28, fs:12.5, cls:"hor-p"}) + T(89, 128, "hypoglycémiante", "1", {fs:10, id:"rhypo"}) + T(89, 143, "hormone peptidique", "1", {fs:9, cls:"mut"});
-  s += T(89, 172, "↑ GLUT4 (muscle, adipocyte)", "1", {fs:9});
-  s += L("M141 90 C185 80 200 75 226 75", "1", {cls:"pos"}) + L("M141 100 C198 112 200 208 226 214", "1", {cls:"pos"}) + L("M141 104 C204 118 204 340 226 352", "1", {cls:"pos"});
-  /* cellules α : glucagon */
-  s += "<g" + at({"class":"el box", "data-s":"2"}) + "><rect" + at({x:20, y:190, width:138, height:110, rx:14}) + "/></g>";
-  s += T(89, 212, "Cellules α", "2", {cls:"b", fs:12, id:"ra"}) + N("gcg", 89, 242, 104, "Glucagon", "2", {h:28, fs:12.5, cls:"hor-n"}) + T(89, 274, "hyperglycémiant", "2", {fs:10, id:"rhyper"}) + T(89, 289, "↑ glycogénolyse", "2", {fs:9, cls:"mut"});
-  s += T(89, 316, "↑ néoglucogenèse (foie)", "2", {fs:9});
-  s += L("M141 238 C185 236 192 222 226 219", "2", {cls:"neg"}) + L("M141 248 C184 262 190 344 226 356", "2", {cls:"neg"});
+  s += N("ehk", 128, 204, 140, "Hexokinase", null, {h:32, fs:14, cls:"enzp"}) + T(128, 236, "− G6P", null, {fs:12, cls:"neg"});
+  s += N("epfk", 128, 340, 140, "PFK-1", null, {h:32, fs:14, cls:"enzp"}) + T(128, 372, "+ AMP · F-2,6-bisP", null, {fs:12, cls:"pos", id:"rpfkp"}) + T(128, 387, "− ATP · citrate", null, {fs:12, cls:"neg", id:"rpfkn"});
+  s += N("epk", 128, 476, 140, "Pyruvate kinase", null, {h:32, fs:13.5, cls:"enzp"}) + T(128, 508, "+ F-1,6-bisP", null, {fs:12, cls:"pos"}) + T(128, 523, "− ATP", null, {fs:12, cls:"neg"});
+  s += L("M200 204 H230", null, {cls:"conn"}) + L("M200 340 H230", null, {cls:"conn"}) + L("M200 476 H230", null, {cls:"conn"});
+  /* insuline (+) : bus à gauche ; glucagon (−) : bus entre enzymes et voie */
+  s += "<path class=\"zone bus-p\" d=\"M40 132 V476\"/>" + L("M40 204 H54", null, {cls:"pos"}) + L("M40 340 H54", null, {cls:"pos"}) + L("M40 476 H54", null, {cls:"pos"});
+  s += T(30, 160, "+", null, {cls:"b", fs:16});
+  s += "<path class=\"zone bus-n\" d=\"M299 132 V148 H216 V476\"/>" + L("M216 340 H202", null, {cls:"neg"}) + L("M216 476 H202", null, {cls:"neg"});
+  s += T(226, 160, "−", null, {cls:"b", fs:18, anchor:"start"});
   return s;
 }
 
@@ -294,38 +288,32 @@ function buildRegulation(){
    8. Bilan énergétique
    ===================================================================== */
 var BIL = [
-  {y:20, t:"Glycolyse", s:"cytosol · glucose → 2 pyruvates", b:[["atp", "2 ATP"], ["nad", "2 NADH,H⁺"]], n:"6–8", x:"2 NADH,H⁺ : 4 ou 6 ATP (navette)"},
-  {y:108, t:"Pyruvate → acétyl-CoA", s:"matrice · ×2 (pyruvate DH)", b:[["nad", "2 NADH,H⁺"], ["gas", "2 CO₂"]], n:"6", x:"2 × 3 ATP"},
-  {y:196, t:"Cycle de Krebs ×2", s:"matrice · 2 acétyl-CoA", b:[["nad", "6 NADH,H⁺"], ["fad", "2 FADH₂"], ["atp", "2 GTP"], ["gas", "4 CO₂"]], n:"24"},
-  {y:284, t:"Chaîne respiratoire", s:"membrane interne", b:[["nad", "NADH,H⁺ → 3 ATP"], ["fad", "FADH₂ → 2 ATP"]], x:"O₂ accepteur final → H₂O"},
-  {y:372, t:"Oxydation complète", s:"glucose + 6 O₂ → 6 CO₂ + 6 H₂O", b:[["gas", "6 CO₂, tous mitochondriaux"]], n:"36/38", tot:1},
-  {y:454, t:"Anaérobiose", s:"glucose → 2 lactates", b:[["atp", "2 ATP seulement"], ["nad", "NADH réoxydé par la LDH"]], n:"2", only:1}
+  {t:"Glycolyse", s:"cytosol", b:[["atp", "2 ATP"], ["nad", "2 NADH,H⁺"]], n:"6–8"},
+  {t:"Pyruvate → acétyl-CoA", s:"matrice · ×2", b:[["nad", "2 NADH,H⁺"], ["gas", "2 CO₂"]], n:"6"},
+  {t:"Cycle de Krebs ×2", s:"matrice", b:[["nad", "6 NADH,H⁺"], ["fad", "2 FADH₂"], ["atp", "2 GTP"], ["gas", "4 CO₂"]], n:"24"},
+  {t:"Chaîne respiratoire", s:"membrane interne", b:[["nad", "NADH,H⁺ → 3 ATP"], ["fad", "FADH₂ → 2 ATP"]]},
+  {t:"Oxydation complète", s:"glucose + 6 O₂", b:[["gas", "6 CO₂ + 6 H₂O"]], n:"36/38", tot:1},
+  {t:"Anaérobiose", s:"sans O₂", b:[["sub", "2 lactates"]], n:"2"}
 ];
-function bilFoc(i){ return [0, BIL[i].y - 14, 500, 100]; }
 function buildBilan(){
+  /* une ligne par étape : nom en grand, cofacteurs en dessous, nombre d'ATP à droite */
   var s = "";
   for (var i = 0; i < BIL.length; i++){
-    var r = BIL[i], st = String(i + 1) + (i < 5 && i != 3 ? "" : "") , y = r.y;
-    var cls = "el row" + (r.only ? " only qkeep" : "") + (r.tot ? " tot" : "");
-    s += "<g" + at({"class":cls, "data-s":st}) + "><rect" + at({"class":"rowbg", x:4, y:y - 6, width:492, height:84, rx:16}) + "/>";
-    s += "<rect" + at({"class":"box", x:12, y:y, width:174, height:72, rx:14}) + "/>";
-    s += "<text" + at({x:99, y:y + 31, "text-anchor":"middle", "class":"b", style:"font-size:12.5px"}) + ">" + r.t + "</text>";
-    s += "<text" + at({x:99, y:y + 49, "text-anchor":"middle", style:"font-size:9.5px", "class":"mut"}) + ">" + r.s + "</text>";
-    var bx = 200, by = y + 18;
+    var r = BIL[i], y = 6 + i * 82;
+    s += "<g" + at({"class":"row" + (r.tot ? " tot" : "")}) + "><rect" + at({"class":"box", x:6, y:y, width:388, height:74, rx:16}) + "/>";
+    s += "<text" + at({x:20, y:y + 25, "class":"b", style:"font-size:15px"}) + ">" + r.t + "</text>";
+    s += "<text" + at({x:20 + tw(r.t, 15) + 8, y:y + 25, "class":"mut", style:"font-size:11px"}) + ">" + r.s + "</text>";
+    var bx = 20;
     for (var j = 0; j < r.b.length; j++){
-      var w = tw(r.b[j][1], 11) + 16;
-      if (bx + w > 418){ bx = 200; by += 26; }
-      s += B(bx + w / 2, by, r.b[j][1], r.b[j][0], null, {id:"bb" + i + j});
+      var w = tw(r.b[j][1], 12) + 16;
+      s += B(bx + w / 2, y + 52, r.b[j][1], r.b[j][0], null, {id:"bb" + i + j, fs:12});
       bx += w + 6;
     }
-    if (r.x) s += "<text" + at({x:200, y:by + 30, style:"font-size:9.5px", "class":"mut"}) + ">" + r.x + "</text>";
-    if (r.n) s += "<circle" + at({"class":"bub", cx:458, cy:y + 36, r:29}) + "/><text" + at({id:"bn" + i, x:458, y:y + 38, "text-anchor":"middle", "class":"b bubn", style:"font-size:" + (r.n.length > 3 ? 12.5 : 16) + "px"}) + ">" + r.n + "</text><text" + at({x:458, y:y + 52, "text-anchor":"middle", style:"font-size:8.5px", "class":"mut"}) + ">ATP</text>";
+    if (r.n) s += "<circle" + at({"class":"bub", cx:354, cy:y + 37, r:28}) + "/><text" + at({id:"bn" + i, x:354, y:y + 40, "text-anchor":"middle", "class":"b bubn", style:"font-size:" + (r.n.length > 3 ? 14 : 18) + "px"}) + ">" + r.n + "</text><text" + at({x:354, y:y + 55, "text-anchor":"middle", style:"font-size:9.5px", "class":"mut"}) + ">ATP</text>";
     s += "</g>";
-    if (i < 4) s += "<path" + at({"class":"zone flow", d:"M99 " + (y + 74) + " V" + (y + 86)}) + "/>";
   }
   return s;
 }
-
 
 /* =====================================================================
    Schémas à compléter
@@ -379,7 +367,7 @@ var VOIES = [
    ["gb10", "atp", "+1 ATP"],
    ["g9", "met", "Pyruvate"]
   ]},
- {k:"pyr", t:"Devenir du pyruvate", vb:[0, 0, 480, 360], build:buildPyruvate,
+ {k:"pyr", t:"Devenir du pyruvate", vb:[0, 0, 400, 460], build:buildPyruvate,
   quiz:[
    ["lac", "met", "Lactate", ["Lactate", "Glycérol", "Éthanol", "Alanine"], "Produit en anaérobiose ?"],
    ["p-ldh", "enz", "LDH", ["LDH", "PDH", "ALAT", "Pyruvate kinase"]],
@@ -409,18 +397,18 @@ var VOIES = [
    ["k7", "met", "Malate"],
    ["ke8", "enz", "Malate DH"]
   ]},
- {k:"cr", t:"Chaîne respiratoire", vb:[0, 0, 560, 340], build:buildChaine,
+ {k:"cr", t:"Chaîne respiratoire", vb:[0, 0, 400, 330], build:buildChaine,
   quiz:[
-   ["cb-nad", "cof", "NADH,H⁺ → NAD⁺", ["NADH,H⁺ → NAD⁺", "NAD⁺ → NADH,H⁺", "FADH₂ → FAD", "ATP → ADP"], "Que fait le complexe I ?"],
+   ["cb-nad", "cof", "NADH → NAD⁺", ["NADH → NAD⁺", "NAD⁺ → NADH", "FADH₂ → FAD", "ATP → ADP"], "Que fait le complexe I ?"],
    ["h1", "hp", "4 H⁺"],
-   ["cb-fad", "cof", "FADH₂ → FAD", ["FADH₂ → FAD", "NADH,H⁺ → NAD⁺", "FAD → FADH₂", "GTP → GDP"], "Que fait le complexe II ?"],
+   ["cb-fad", "cof", "FADH₂ → FAD", ["FADH₂ → FAD", "NADH → NAD⁺", "FAD → FADH₂", "GTP → GDP"], "Que fait le complexe II ?"],
    ["cq", "num", "Ubiquinone", ["Ubiquinone", "Cytochrome c", "NAD⁺", "Coenzyme A"], "Quel transporteur mobile ?"],
    ["h3", "hp", "4 H⁺"],
    ["cc", "num", "Cytochrome c", ["Cytochrome c", "Ubiquinone", "FAD", "Coenzyme A"], "Quel transporteur mobile ?"],
    ["h4", "hp", "2 H⁺"],
-   ["cb-o2", "cof", "½ O₂ + 2 H⁺ → H₂O", ["½ O₂ + 2 H⁺ → H₂O", "H₂O → ½ O₂", "CO₂ produit", "NAD⁺ → NADH,H⁺"], "Accepteur final ?"],
+   ["cb-o2", "cof", "O₂ → H₂O", ["O₂ → H₂O", "H₂O → O₂", "CO₂ produit", "NAD⁺ → NADH"], "Que fait le complexe IV ?"],
    ["catps", "num", "ATP synthase", ["ATP synthase", "Complexe II", "Pyruvate kinase", "Na⁺/K⁺-ATPase"], "Quelle enzyme ?"],
-   ["cb-atp", "cof", "ADP + Pi → ATP", ["ADP + Pi → ATP", "ATP → ADP + Pi", "GDP → GTP", "NADH → NAD⁺"], "Quelle réaction ?"]
+   ["cb-atp", "cof", "ADP → ATP", ["ADP → ATP", "ATP → ADP", "GDP → GTP", "NADH → NAD⁺"], "Quelle réaction ?"]
   ]},
  {k:"co", t:"Coenzymes", vb:[0, 0, 400, 524], build:buildCoenzymes,
   quiz:[
@@ -435,7 +423,7 @@ var VOIES = [
    ["ci31", "role", "Transfert de groupement"],
    ["apo", "num", "Apoenzyme (protéine)", ["Apoenzyme (protéine)", "Coenzyme", "Substrat", "Vitamine"], "Qui porte la spécificité de substrat ?"]
   ]},
- {k:"reg", t:"Régulation", vb:[0, 0, 500, 420], build:buildRegulation,
+ {k:"reg", t:"Régulation", vb:[0, 0, 400, 532], build:buildRegulation,
   quiz:[
    ["rb", "num", "Cellules β", ["Cellules β", "Cellules α", "Hépatocytes", "Adipocytes"], "Quelles cellules ?"],
    ["ins", "hor", "Insuline"],
@@ -446,7 +434,7 @@ var VOIES = [
    ["rpfkn", "num", "− ATP · citrate", ["− ATP · citrate", "− AMP · F-2,6-bisP", "− insuline", "− glucose"], "Inhibiteurs de la PFK-1 ?"],
    ["epk", "enz", "Pyruvate kinase", ["Pyruvate kinase", "PFK-1", "Hexokinase", "Pyruvate DH"]]
   ]},
- {k:"bil", t:"Bilan énergétique", vb:[0, 0, 500, 540], build:buildBilan,
+ {k:"bil", t:"Bilan énergétique", vb:[0, 0, 400, 498], build:buildBilan,
   quiz:[
    ["bb00", "atp", "2 ATP", ["2 ATP", "4 ATP", "1 ATP", "0 ATP"], "Glycolyse : ATP nets ?"],
    ["bn0", "num", "6–8", ["6–8", "2", "4", "12"], "Glycolyse en aérobiose ?"],
