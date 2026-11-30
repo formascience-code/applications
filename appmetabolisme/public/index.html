@@ -930,7 +930,12 @@ function installApp(){ if (!installEvt) return; installEvt.prompt(); installEvt.
 window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); installEvt = e; showInstall("<b>Installe l’appli</b>Ajoute-la à ton écran d’accueil pour réviser en un geste.", true); });
 window.addEventListener("appinstalled", function(){ $("install").classList.remove("show"); });
 if (isIOS) showInstall("<b>Installe l’appli</b>Touche <svg class=\"share\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M7 8l5-5 5 5M5 12v8h14v-8\"/></svg> Partager puis « Sur l’écran d’accueil ».", false);
-if ("serviceWorker" in navigator && location.protocol == "https:") window.addEventListener("load", function(){ navigator.serviceWorker.register("/sw.js").catch(function(){}); });
+if ("serviceWorker" in navigator && location.protocol == "https:"){
+  /* quand une nouvelle version du service worker prend la main, recharger une fois pour l'afficher */
+  var hadSW = !!navigator.serviceWorker.controller, swReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function(){ if (hadSW && !swReloaded){ swReloaded = true; location.reload(); } });
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("/sw.js").then(function(r){ r.update(); }).catch(function(){}); });
+}
 </script>
 </body>
 </html>

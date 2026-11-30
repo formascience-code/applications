@@ -75,7 +75,7 @@ Mêmes principes que l'appli Acides aminés : barre d'application collante, rang
 
 - `manifest.webmanifest` : `display: standalone`, nom court « Métabo », icônes 192/512 (dont `maskable`).
 - Balises iOS dans `<head>` et bandeau d'installation (Android : bouton « Installer » ; iPhone : instructions « Partager → Sur l'écran d'accueil »), fermeture mémorisée (`installDismissed`).
-- `sw.js` (HTTPS uniquement) : pages réseau d'abord, autres fichiers cache d'abord. **Incrémenter `VERSION` dans `sw.js`** après toute modification d'un fichier de `SHELL` (dont `js/voies.js` et `js/annales.js`).
+- `sw.js` (HTTPS uniquement) : **réseau d'abord pour tous les fichiers**, cache seulement en secours hors ligne, pour que les mises à jour s'affichent dès le chargement suivant. Quand une nouvelle version du service worker prend la main, la page se recharge une fois (`controllerchange`). **Incrémenter `VERSION` dans `sw.js`** après toute modification d'un fichier de `SHELL` (dont `js/voies.js` et `js/annales.js`).
 - Icônes : `icons/icon.svg` est la source ; PNG rendus avec `rsvg-convert` (192, 512, 180) et `favicon.ico` avec ImageMagick (16/32/48).
 
 ## 7. Développement local

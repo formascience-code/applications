@@ -1,8 +1,8 @@
 /* Service worker : rend l'appli utilisable hors ligne une fois installée.
-   Pages HTML : réseau d'abord (pour recevoir les mises à jour), cache en secours.
-   Autres fichiers : cache d'abord, rafraîchi en arrière-plan.
+   Tous les fichiers : réseau d'abord (les mises à jour arrivent tout de suite),
+   cache en secours hors ligne.
    Incrémenter VERSION à chaque changement des fichiers listés dans SHELL. */
-var VERSION = "v9";
+var VERSION = "v10";
 var CACHE = "metabo-" + VERSION;
 var SHELL = [
   "/",
@@ -32,23 +32,11 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method != "GET" || new URL(req.url).origin != location.origin) return;
-  if (req.mode == "navigate") {
-    e.respondWith(
-      fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put("/", copy); });
-        return res;
-      }).catch(function () { return caches.match("/"); })
-    );
-    return;
-  }
+  /* réseau d'abord pour tout (les mises à jour arrivent immédiatement), cache seulement hors ligne */
   e.respondWith(
-    caches.match(req).then(function (hit) {
-      var net = fetch(req).then(function (res) {
-        if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
-        return res;
-      });
-      return hit || net;
-    })
+    fetch(req).then(function (res) {
+      if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req.mode == "navigate" ? "/" : req, copy); }); }
+      return res;
+    }).catch(function () { return caches.match(req.mode == "navigate" ? "/" : req); })
   );
 });
