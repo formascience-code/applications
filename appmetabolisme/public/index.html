@@ -330,6 +330,16 @@
   .qprog span{flex:1;padding:6px 0}
   .qprog span i{display:block;height:6px;border-radius:var(--r-pill);background:var(--line);transition:background .3s}
   .qprog span.ok i{background:var(--brand)} .qprog span.late i{background:var(--atp)} .qprog span.cur i{background:var(--ink)}
+  .askbar{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:560px;margin:0 auto 10px;text-align:center}
+  .askbar .lab{font-size:13px;font-weight:650;color:var(--ink-3)}
+  .askbar b{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+  .dg .hit{fill:transparent;cursor:pointer;pointer-events:all}
+  .dg .qwait{opacity:.22}
+  .dg .qbad > text:first-of-type,.dg text.qbad{fill:var(--ko)!important}
+  .dg .qbad{animation:shake .35s}
+  .dg .node.qbad rect,.dg .badge.qbad rect{stroke:var(--ko)!important;stroke-width:3!important}
+  .dg .node.qmiss rect,.dg .node.qmiss ellipse,.dg .node.qmiss circle{fill:var(--ko-soft);stroke:var(--ko);stroke-width:2.2}
+  .dg text.qmiss{fill:var(--ink)}
   .ovbtn{position:absolute;right:10px;top:10px;border:1px solid var(--line);background:var(--surface-glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:var(--r-pill);padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
   .qask{text-align:center;font-size:18px;font-weight:750;padding:12px 4px 4px;min-height:2.4em}
   .qend b{display:block;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
@@ -347,10 +357,10 @@
   .srow.on{background:var(--brand-soft)}
   .dg .el.only.qkeep{opacity:1}
   .dg text.qhid.qhid,.dg .qhid.qhid > text:first-of-type{fill:var(--atp);font-weight:800;font-style:normal}
+  .dg text.qhid.qhid{font-size:16px!important}
   .dg .qhid rect,.dg .qhid ellipse,.dg .qhid circle{stroke-dasharray:4 3}
   .dg .qcur rect,.dg .qcur ellipse,.dg .qcur circle{stroke:var(--atp);stroke-width:3;stroke-dasharray:none;animation:qpulse 1.1s ease-in-out infinite}
   .dg text.qcur,.dg .qcur > text:first-of-type{stroke:var(--atp-soft);stroke-width:9px;paint-order:stroke;stroke-linejoin:round}
-  .dg text.qcur{font-size:17px!important}
   .dg text.qcur{animation:qblink 1.1s ease-in-out infinite}
   @keyframes qpulse{50%{stroke-width:5}}
   @keyframes qblink{50%{opacity:.55}}
@@ -492,7 +502,7 @@
    État
    ===================================================================== */
 var mode = 0;
-var vi = 1, qi = 0, qRes = [], qTry = 0, qWrong = {}, qOpts = [], qOrig = {}, qLock = false, overview = false, camVB = null, camAnim = 0;
+var vi = 1, qChunk = 0, qChunks = [], qAsk = [], qRes = {}, qTry = 0, qOrig = {}, qLock = false, camVB = null, camAnim = 0;
 var aWhy = {}, aFilter = "all", aList = [], aPos = 0, aSel = {}, aDone = false, aWarn = "", aEnd = false, sessOk = 0, sessTot = 0;
 var vFilter = "all", vPool = [], vCur = null, vAns = null, vStreak = 0, vOk = 0, vTot = 0, vRecent = [];
 var LETTERS = "ABCDE";
@@ -501,7 +511,7 @@ var ICON = {
   play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
   pause:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>'
 };
-var SUB = ["Complète les schémas", ANNALES.length + " QCM d’annales corrigés", "Vrai ou faux ? Propositions d’annales"];
+var SUB = ["Retrouve les enzymes et les molécules", ANNALES.length + " QCM d’annales corrigés", "Vrai ou faux ? Propositions d’annales"];
 
 function $(id){ return document.getElementById(id); }
 function q(v){ return JSON.stringify(String(v)); }
@@ -542,12 +552,22 @@ function chipsHTML(items, curKey, fn){
 }
 
 /* =====================================================================
-   1. Schémas à compléter
+   1. Schémas : « touche le bon ? »
+   Le schéma est découpé en petites zones de 2 à 3 étiquettes masquées.
+   La caméra cadre la zone ; l'appli demande un nom ; l'étudiant touche
+   le « ? » correspondant.
    ===================================================================== */
 function pickVoie(k){ for (var i = 0; i < VOIES.length; i++) if (VOIES[i].k == k){ vi = i; startQuiz(); } }
-function startQuiz(){ qi = 0; qRes = []; qTry = 0; qWrong = {}; qLock = false; overview = false; renderVoie(); }
+function startQuiz(){ qChunk = 0; qAsk = []; qRes = {}; qTry = 0; qLock = false; renderVoie(); }
 
 function labelEl(e){ return e.tagName.toLowerCase() == "text" ? e : e.querySelector("text"); }
+
+/* zones : paquets de 3 étiquettes consécutives (jamais une seule à la fin) */
+function chunks(V){
+  var n = V.quiz.length, out = [], i = 0;
+  while (i < n){ var sz = (n - i == 4) ? 2 : Math.min(3, n - i); out.push([]); for (var j = 0; j < sz; j++) out[out.length - 1].push(i + j); i += sz; }
+  return out;
+}
 
 function renderVoie(){
   var V = VOIES[vi], items = [];
@@ -556,105 +576,100 @@ function renderVoie(){
   $("stage").innerHTML =
     "<div class=\"stage-head\"><h2>" + V.t + "</h2><span class=\"code\" id=\"qCount\"></span></div>" +
     "<div class=\"prog qprog\" id=\"qprog\"></div>" +
-    "<div class=\"svgbox\" id=\"svgbox\"><svg class=\"dg quiz\" id=\"dg\" viewBox=" + q(V.vb.join(" ")) + " preserveAspectRatio=\"xMidYMid meet\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=" + q("Schéma à compléter : " + V.t) + ">" + V.build() + "</svg>" +
-    "<button class=\"ovbtn\" id=\"ovbtn\" onclick=\"toggleOverview()\"></button></div>" +
-    "<div class=\"qask\" id=\"qask\" aria-live=\"polite\"></div>";
-  camVB = V.vb.slice(); qOrig = {};
+    "<div class=\"svgbox\" id=\"svgbox\"><svg class=\"dg quiz\" id=\"dg\" viewBox=" + q(V.vb.join(" ")) + " preserveAspectRatio=\"xMidYMid meet\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=" + q("Schéma : " + V.t) + ">" + V.build() + "<g id=\"hits\"></g></svg></div>";
+  camVB = V.vb.slice(); qOrig = {}; qChunks = chunks(V);
+  var hits = "";
   for (var n = 0; n < V.quiz.length; n++){
-    var e = $(V.quiz[n][0]), t = labelEl(e);
-    qOrig[V.quiz[n][0]] = t.innerHTML; t.textContent = "?"; e.classList.add("qhid");
+    var id = V.quiz[n][0], e = $(id), t = labelEl(e);
+    qOrig[id] = t.innerHTML; t.textContent = "?"; e.classList.add("qhid", "qwait");
   }
+  /* zones de toucher élargies (au-dessus du schéma) */
+  for (n = 0; n < V.quiz.length; n++){
+    var b = $(V.quiz[n][0]).getBBox(), w = Math.max(b.width + 14, 46), h = Math.max(b.height + 14, 36);
+    hits += "<rect class=\"hit\" data-i=\"" + n + "\" x=\"" + (b.x + b.width / 2 - w / 2) + "\" y=\"" + (b.y + b.height / 2 - h / 2) + "\" width=\"" + w + "\" height=\"" + h + "\" rx=\"10\"/>";
+  }
+  $("hits").innerHTML = hits;
+  $("hits").addEventListener("click", function(ev){ var r = ev.target.closest(".hit"); if (r) tapQ(+r.getAttribute("data-i")); });
   renderVoieSide();
-  askQ(true);
+  openChunk(true);
 }
 
-/* choix proposés : imposés, sinon 3 distracteurs du même type (ceux de la voie d'abord) */
-function makeOpts(V, Qz){
-  if (Qz[3]) return shuffle(Qz[3].slice(0, 4));
-  var local = [], glob = QTYPE[Qz[1]].pool.slice(), out = [Qz[2]], i;
-  for (i = 0; i < V.quiz.length; i++) if (V.quiz[i][1] == Qz[1] && !V.quiz[i][3]) local.push(V.quiz[i][2]);
-  if (V.extra && V.extra[Qz[1]]) local = local.concat(V.extra[Qz[1]]);
-  shuffle(local); shuffle(glob);
-  var cand = local.concat(glob);
-  for (i = 0; i < cand.length && out.length < 4; i++) if (out.indexOf(cand[i]) < 0) out.push(cand[i]);
-  return shuffle(out);
+function openChunk(jump){
+  var V = VOIES[vi];
+  if (qChunk >= qChunks.length){ endQuiz(); return; }
+  var ch = qChunks[qChunk], x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (var i = 0; i < ch.length; i++){
+    var e = $(V.quiz[ch[i]][0]), b = e.getBBox();
+    e.classList.remove("qwait");
+    x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+  }
+  var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = Math.max(x1 - x0 + 90, 250), h = Math.max(y1 - y0 + 90, 210);
+  moveCam([cx - w / 2, cy - h / 2, w, h], jump);
+  qAsk = shuffle(ch.slice());
+  askQ();
+}
+
+function askQ(){
+  var V = VOIES[vi];
+  if (!qAsk.length){ qChunk++; setTimeout(function(){ if (mode == 0) openChunk(); }, 350); return; }
+  qTry = 0; qLock = false;
+  $("ctrl").innerHTML = "<div class=\"askbar\"><span class=\"lab\">Touche le « ? » de :</span><b>" + V.quiz[qAsk[0]][2] + "</b></div>" +
+    "<div class=\"ab-row\"><button class=\"btn ghost grow\" onclick=\"skipQ()\">Je ne sais pas</button></div>";
+  qProgress(); syncBars();
 }
 
 function qProgress(){
-  var V = VOIES[vi], h = "";
+  var V = VOIES[vi], h = "", ok = 0, done = 0;
   for (var i = 0; i < V.quiz.length; i++){
-    var c = i == qi ? "cur" : (qRes[i] === 1 ? "ok" : qRes[i] === 0 ? "late" : "");
+    var c = qRes[i] === 1 ? "ok" : qRes[i] === 0 ? "late" : "";
+    if (qRes[i] !== undefined){ done++; if (qRes[i] === 1) ok++; }
     h += "<span class=" + q(c) + "><i></i></span>";
   }
   $("qprog").innerHTML = h;
-  var ok = 0, done = 0; for (var j = 0; j < qRes.length; j++) if (qRes[j] !== undefined){ done++; if (qRes[j]) ok++; }
-  $("qCount").textContent = Math.min(qi + 1, V.quiz.length) + " / " + V.quiz.length;
+  $("qCount").textContent = done + " / " + V.quiz.length;
   $("score").hidden = false; $("score").textContent = "✓ " + ok + " / " + done;
 }
 
-function focusBox(e){
-  var V = VOIES[vi], b = e.getBBox(), W = Math.min(V.vb[2], 300), H = W * 0.86;
-  return [b.x + b.width / 2 - W / 2, b.y + b.height / 2 - H / 2, W, H];
+function reveal(n, cls){
+  var V = VOIES[vi], id = V.quiz[n][0], e = $(id);
+  labelEl(e).innerHTML = qOrig[id];
+  e.classList.remove("qhid", "qcur", "qbad"); e.classList.add(cls);
+  var hit = document.querySelector(".hit[data-i=\"" + n + "\"]"); if (hit) hit.remove();
 }
 
-function askQ(jump){
-  var V = VOIES[vi];
-  var cur = $("dg").querySelectorAll(".qcur"); for (var c = 0; c < cur.length; c++) cur[c].classList.remove("qcur");
-  if (qi >= V.quiz.length){ endQuiz(); return; }
-  var Qz = V.quiz[qi], e = $(Qz[0]);
-  e.classList.add("qcur");
-  qOpts = makeOpts(V, Qz);
-  moveCam(overview ? V.vb : focusBox(e), jump);
-  $("ovbtn").textContent = overview ? "⊕ Zoom" : "⤢ Tout voir";
-  $("qask").innerHTML = Qz[4] || QTYPE[Qz[1]].ask;
-  qProgress(); renderOpts();
-}
-
-function renderOpts(okIdx){
-  var h = "<div class=\"optgrid\">";
-  for (var i = 0; i < qOpts.length; i++){
-    var cls = "qo" + (qWrong[i] ? " bad" : "") + (okIdx === i ? " good" : "");
-    h += "<button class=" + q(cls) + (qWrong[i] || okIdx !== undefined ? " disabled" : "") + " onclick=" + q("answerQ(" + i + ")") + "><span class=\"k\">" + (i + 1) + "</span>" + qOpts[i] + "</button>";
-  }
-  $("ctrl").innerHTML = h + "</div>";
-  syncBars();
-}
-
-function answerQ(i){
-  if (qLock || qWrong[i]) return;
-  var V = VOIES[vi], Qz = V.quiz[qi];
-  if (qOpts[i] == Qz[2]){
+function tapQ(n){
+  if (qLock || !qAsk.length || qChunks[qChunk].indexOf(n) < 0) return;
+  var V = VOIES[vi], want = qAsk[0];
+  if (qRes[n] !== undefined) return;
+  if (V.quiz[n][2] == V.quiz[want][2]){
     qLock = true;
-    var e = $(Qz[0]); labelEl(e).innerHTML = qOrig[Qz[0]];
-    e.classList.remove("qhid", "qcur"); e.classList.add(qTry ? "qlate" : "qok");
-    qRes[qi] = qTry ? 0 : 1;
-    buzz(15); renderOpts(i); qProgress();
+    if (n != want){ var k = qAsk.indexOf(n); qAsk[k] = want; }   /* doublon (ex. « 4 H⁺ ») : l'autre reste à trouver */
+    qRes[n] = qTry ? 0 : 1; reveal(n, qTry ? "qlate" : "qok"); buzz(15);
+    qAsk.shift(); qProgress();
     var sc = $("score"); sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump");
-    setTimeout(function(){ qi++; qTry = 0; qWrong = {}; qLock = false; if (mode == 0) askQ(); }, 700);
+    setTimeout(function(){ if (mode == 0) askQ(); }, 450);
   } else {
-    qTry++; qWrong[i] = 1; buzz([20, 40, 20]); renderOpts();
+    qTry++; buzz([20, 40, 20]);
+    var e = $(V.quiz[n][0]); e.classList.remove("qbad"); void e.getBBox(); e.classList.add("qbad");
+    setTimeout(function(){ e.classList.remove("qbad"); }, 500);
   }
 }
 
-function toggleOverview(){
-  overview = !overview;
-  var V = VOIES[vi];
-  if (qi >= V.quiz.length) return;
-  moveCam(overview ? V.vb : focusBox($(V.quiz[qi][0])));
-  $("ovbtn").textContent = overview ? "⊕ Zoom" : "⤢ Tout voir";
+function skipQ(){
+  if (qLock || !qAsk.length) return;
+  qLock = true;
+  var n = qAsk[0]; $(VOIES[vi].quiz[n][0]).classList.add("qcur");
+  setTimeout(function(){ qRes[n] = 0; reveal(n, "qmiss"); qAsk.shift(); qProgress(); if (mode == 0) askQ(); }, 900);
 }
 
 function endQuiz(){
-  var V = VOIES[vi], ok = 0, miss = [];
-  for (var i = 0; i < V.quiz.length; i++){ if (qRes[i] === 1) ok++; else miss.push(V.quiz[i][2]); }
+  var V = VOIES[vi], ok = 0;
+  for (var i = 0; i < V.quiz.length; i++) if (qRes[i] === 1) ok++;
   if (!(store.sch[V.k] >= ok)){ store.sch[V.k] = ok; save(); }
-  moveCam(V.vb); $("ovbtn").hidden = true; qProgress();
-  $("qCount").textContent = "Terminé";
-  var h = "<div class=\"qend\"><b>" + ok + " / " + V.quiz.length + "</b><span>du premier coup</span>";
-  if (miss.length){ h += "<div class=\"tags\" style=\"justify-content:center\">"; for (var m = 0; m < miss.length; m++) h += "<span class=\"tag ko\">" + miss[m] + "</span>"; h += "</div>"; }
-  $("qask").innerHTML = h + "</div>";
+  moveCam(V.vb); qProgress();
   var nx = VOIES[(vi + 1) % VOIES.length].k;
-  $("ctrl").innerHTML = "<div class=\"ab-row\"><button class=\"btn ghost grow\" onclick=\"startQuiz()\">↻ Recommencer</button><button class=\"btn grow\" onclick=\"pickVoie('" + nx + "')\">" + THEME_SHORT[nx] + " ▶</button></div>";
+  $("ctrl").innerHTML = "<div class=\"askbar\"><b>" + ok + " / " + V.quiz.length + "</b><span class=\"lab\">trouvés du premier coup</span></div>" +
+    "<div class=\"ab-row\"><button class=\"btn ghost grow\" onclick=\"startQuiz()\">↻ Recommencer</button><button class=\"btn grow\" onclick=\"pickVoie('" + nx + "')\">" + THEME_SHORT[nx] + " ▶</button></div>";
   renderVoieSide(); syncBars();
 }
 
@@ -680,11 +695,7 @@ function renderVoieSide(){
     var V = VOIES[i], best = store.sch[V.k], n = V.quiz.length;
     h += "<button class=" + q("srow" + (i == vi ? " on" : "")) + " onclick=" + q("pickVoie('" + V.k + "')") + "><b>" + V.t + "</b><span>" + (best === undefined ? "–" : best + " / " + n) + "</span><i class=\"pbar\"><i style=" + q("width:" + ((best || 0) / n * 100) + "%") + "></i></i></button>";
   }
-  var k = VOIES[vi].k, nq = 0; for (var c = 0; c < ANNALES.length; c++) if (ANNALES[c].th == k) nq++;
-  h += "</div><div class=\"card\"><h3>Ensuite</h3><div class=\"ab-row\" style=\"max-width:none\">";
-  if (nq) h += "<button class=\"btn ghost grow\" onclick=\"trainTheme('" + k + "',1)\">QCM (" + nq + ")</button>";
-  h += "<button class=\"btn ghost grow\" onclick=\"trainTheme('" + k + "',2)\">Vrai / faux</button></div></div>";
-  $("side").innerHTML = h;
+  $("side").innerHTML = h + "</div>";
 }
 function trainTheme(k, m){ if (m == 1) aFilter = k; else vFilter = k; setMode(m); }
 
@@ -895,7 +906,6 @@ window.addEventListener("scroll", function(){ $("appbar").classList.toggle("scro
 window.addEventListener("resize", syncBars);
 document.addEventListener("keydown", function(e){
   if (e.target.closest && e.target.closest("input,textarea")) return;
-  if (mode == 0){ var d = parseInt(e.key, 10); if (d >= 1 && d <= qOpts.length && qi < VOIES[vi].quiz.length) answerQ(d - 1); }
   else if (mode == 2){
     if (vAns === null && e.key == "ArrowRight") answerVF(true);
     else if (vAns === null && e.key == "ArrowLeft") answerVF(false);
