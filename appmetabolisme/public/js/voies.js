@@ -152,43 +152,39 @@ function buildPyruvate(){
 /* =====================================================================
    4. Cycle de Krebs (et schéma de l'annale 2023/24 Q6)
    ===================================================================== */
-var KC = 230, KR = 158, KANG = [-112.5, -67.5, -22.5, 22.5, 67.5, 112.5, 157.5, 202.5];
+var KC = 200, KR = 128, KANG = [-112.5, -67.5, -22.5, 22.5, 67.5, 112.5, 157.5, 202.5];
 var KN = [["Oxaloacétate", "4 C"], ["Citrate", "6 C"], ["Isocitrate", "6 C"], ["α-cétoglutarate", "5 C"], ["Succinyl-CoA", "4 C"], ["Succinate", "4 C"], ["Fumarate", "4 C"], ["Malate", "4 C"]];
 function KP(a, r){ var t = a * Math.PI / 180; return [KC + r * Math.cos(t), KC + r * Math.sin(t)]; }
 function f1(v){ return Math.round(v * 10) / 10; }
-function krebsFoc(k){ var m = KP((KANG[k - 1] + (k < 8 ? KANG[k] : KANG[0] + 360)) / 2, KR); return [m[0] - 160, m[1] - 160, 320, 320]; }
 function buildKrebs(fig){
+  /* version compacte (400 de large) pour rester lisible sur téléphone */
   var s = "", i, k;
   s += "<circle" + at({"class":"zone ring", cx:KC, cy:KC, r:KR}) + "/>";
   for (k = 1; k <= 8; k++){
     var a1 = KANG[k - 1], a2 = k < 8 ? KANG[k] : KANG[0] + 360, p1 = KP(a1, KR), p2 = KP(a2, KR), mid = (a1 + a2) / 2, pm = KP(mid, KR);
-    var st = fig ? null : String(k);
-    s += "<path" + at({"class":el("arc", st), "data-s":sv(st), d:"M" + f1(p1[0]) + " " + f1(p1[1]) + " A" + KR + " " + KR + " 0 0 1 " + f1(p2[0]) + " " + f1(p2[1])}) + "/>";
-    s += "<path" + at({"class":el("arrowh", st), "data-s":sv(st), d:"M7 0 L-5 -6 L-5 6 Z", transform:"translate(" + f1(pm[0]) + " " + f1(pm[1]) + ") rotate(" + (mid + 90) + ")"}) + "/>";
+    s += "<path" + at({"class":"arc", d:"M" + f1(p1[0]) + " " + f1(p1[1]) + " A" + KR + " " + KR + " 0 0 1 " + f1(p2[0]) + " " + f1(p2[1])}) + "/>";
+    s += "<path" + at({"class":"arrowh", d:"M7 0 L-5 -6 L-5 6 Z", transform:"translate(" + f1(pm[0]) + " " + f1(pm[1]) + ") rotate(" + (mid + 90) + ")"}) + "/>";
   }
-  var ns = ["1 8 10", "1 2", "2 3", "3 4", "4 5", "5 6", "6 7", "7 8"];
   var figLab = {1:"1", 2:"2", 5:"6", 6:"7", 7:"8"};
   for (i = 0; i < 8; i++){
     var p = KP(KANG[i], KR);
     if (fig && figLab[i]) s += N("k" + i, f1(p[0]), f1(p[1]), 40, figLab[i], null, {fs:15, cls:"numn"});
-    else s += N("k" + i, f1(p[0]), f1(p[1]), 100, KN[i][0], fig ? null : ns[i], {fs:12, h:28, sub:fig ? "" : KN[i][1]});
+    else s += N("k" + i, f1(p[0]), f1(p[1]), 98, KN[i][0], null, {fs:KN[i][0].length > 12 ? 12 : 13, h:30, sub:fig ? "" : KN[i][1]});
   }
-  /* enzymes */
-  var EZ = [[230, 128, "Citrate synthase", "middle"], [297, 165, "Aconitase", "middle"], [325, 232, "Isocitrate DH", "middle"], [320, 294, ["α-cétoglutarate", "DH"], "end"], [230, 326, ["Succinyl-CoA", "synthétase"], "middle"], [140, 294, ["Succinate DH", "(complexe II)"], "start"], [135, 232, "Fumarase", "middle"], [140, 166, "Malate DH", "start"]];
-  for (k = 0; k < 8; k++) s += T(EZ[k][0], EZ[k][1], EZ[k][2], fig ? null : String(k + 1), {fs:9.5, anchor:EZ[k][3], cls:"enz", id:fig ? null : "ke" + (k + 1)});
-  s += T(KC, 222, "CYCLE DE KREBS", null, {cls:"zl", fs:11}) + T(KC, 238, "matrice mitochondriale", null, {fs:9.5, cls:"mut"});
+  /* enzymes (à l'intérieur du cercle) */
+  var EZ = [[200, 124, "Citrate synthase", "middle"], [266, 150, "Aconitase", "end"], [270, 204, "Isocitrate DH", "middle"], [268, 264, ["α-cétoglutarate", "DH"], "end"], [200, 294, "Succinyl-CoA synthétase", "middle"], [130, 236, "Succinate DH", "start"], [124, 204, "Fumarase", "middle"], [136, 150, "Malate DH", "start"]];
+  for (k = 0; k < 8; k++) s += T(EZ[k][0], EZ[k][1], EZ[k][2], null, {fs:10.5, anchor:EZ[k][3], cls:"enz", id:fig ? null : "ke" + (k + 1)});
   /* entrées / sorties */
-  s += L("M230 2 V62", fig ? null : "1 9 10") + B(230, -8, "Acétyl-CoA (2 C)", "sub", fig ? null : "1 9 10") + T(238, 40, "CoA-SH", fig ? null : "1", {anchor:"start", fs:9.5, cls:"mut"});
+  s += L("M200 26 V62", null) + B(200, 14, "Acétyl-CoA (2 C)", "sub", null) + T(208, 46, "CoA-SH", null, {anchor:"start", fs:10.5, cls:"mut"});
   if (fig){
-    s += NUM(424, 205, "3") + NUM(454, 205, "4") + B(440, 236, "NADH,H⁺", "nad", null);
-    s += B(408, 350, "NADH,H⁺ + CO₂", "nad", null) + B(230, 424, "GTP + CoA-SH", "atp", null);
-    s += B(48, 352, "FAD → FADH₂", "fad", null) + B(26, 230, "H₂O", "gas", null) + NUM(38, 104, "9") + NUM(74, 104, "10");
+    s += NUM(348, 184, "3") + NUM(378, 184, "4") + B(365, 212, "NADH,H⁺", "nad", null);
+    s += B(348, 330, "NADH,H⁺ + CO₂", "nad", null) + B(200, 362, "GTP + CoA-SH", "atp", null);
+    s += B(52, 300, "FAD → FADH₂", "fad", null) + B(30, 200, "H₂O", "gas", null) + NUM(30, 98, "9") + NUM(62, 98, "10");
     return s;
   }
-  s += B(440, 214, "NADH,H⁺", "nad", "3 9", {id:"kb3n"}) + B(440, 242, "CO₂", "gas", "3 9", {id:"kb3c"});
-  s += B(406, 350, "NADH,H⁺", "nad", "4 9", {id:"kb4n"}) + B(406, 376, "CO₂", "gas", "4 9", {id:"kb4c"});
-  s += B(230, 424, "GTP", "atp", "5 9", {id:"kb5"}) + B(52, 352, "FADH₂", "fad", "6 9", {id:"kb6"}) + B(26, 230, "H₂O", "gas", "7", {id:"kb7"}) + B(54, 104, "NADH,H⁺", "nad", "8 9", {id:"kb8"});
-  s += T(KC, 264, "3 NADH,H⁺ · 1 FADH₂ · 1 GTP", "9", {cls:"only b", fs:10}) + T(KC, 281, "= 12 ATP par acétyl-CoA", "9", {cls:"only b em", fs:11});
+  s += B(365, 186, "NADH,H⁺", "nad", null, {id:"kb3n"}) + B(365, 212, "CO₂", "gas", null, {id:"kb3c"});
+  s += B(350, 300, "NADH,H⁺", "nad", null, {id:"kb4n"}) + B(350, 326, "CO₂", "gas", null, {id:"kb4c"});
+  s += B(200, 362, "GTP", "atp", null, {id:"kb5"}) + B(46, 300, "FADH₂", "fad", null, {id:"kb6"}) + B(30, 200, "H₂O", "gas", null, {id:"kb7"}) + B(48, 98, "NADH,H⁺", "nad", null, {id:"kb8"});
   return s;
 }
 
@@ -379,7 +375,7 @@ var VOIES = [
    ["p-pc", "enz", "Pyruvate carboxylase", ["Pyruvate carboxylase", "Pyruvate DH", "Pyruvate kinase", "Malate DH"]],
    ["ala", "met", "Alanine", ["Alanine", "Glycine", "Lactate", "Aspartate"], "Produit de la transamination ?"]
   ]},
- {k:"kr", t:"Cycle de Krebs", vb:[-20, -24, 500, 470], build:function(){ return buildKrebs(false); },
+ {k:"kr", t:"Cycle de Krebs", vb:[0, 0, 400, 378], build:function(){ return buildKrebs(false); },
   extra:{enz:["Aconitase", "Pyruvate DH", "Pyruvate carboxylase"], met:["Pyruvate", "Oxaloacétate", "Acétyl-CoA", "Isocitrate"]},
   quiz:[
    ["k1", "met", "Citrate"],
