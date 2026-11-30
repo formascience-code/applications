@@ -346,7 +346,7 @@ var VOIES = [
    ["t-c3", "tp", "GLUT4", null, "Muscle, tissu adipeux, insulinodépendant ?"],
    ["t-p1", "num", "Faible affinité", ["Faible affinité", "Forte affinité", "Insulinodépendant", "Transport actif"], "GLUT2 : quelle affinité ?"]
   ]},
- {k:"gly", t:"Glycolyse", vb:[0, 0, 380, 640], build:buildGlycolyse, parts:[[0, 4, 380, 310], [0, 306, 380, 334]], split:[6],
+ {k:"gly", t:"Glycolyse", vb:[0, 0, 380, 640], build:buildGlycolyse, parts:[[0, 4, 380, 310], [0, 311, 380, 329]], split:[6],
   extra:{enz:["Phosphoglucose isomérase", "Énolase", "Phosphoglycérate mutase", "Glycéraldéhyde-3-P DH", "Glucokinase", "Triose phosphate isomérase"]},
   quiz:[
    ["g1", "met", "Glucose-6-P"],

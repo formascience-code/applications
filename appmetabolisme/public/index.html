@@ -618,7 +618,7 @@ function selectCase(n){
   var V = VOIES[vi];
   qSel = n; qWords = makeWords(V, n); qBad = {};
   var p = partOf(V, n);
-  if (p != qPart){ qPart = p; $("dg").setAttribute("viewBox", (V.parts ? V.parts[p] : V.vb).join(" ")); }
+  if (p != qPart){ qPart = p; $("dg").setAttribute("viewBox", (V.parts ? V.parts[p] : V.vb).join(" ")); fitSvg(); }
   /* seul le numéro de la question en cours apparaît */
   var b = $(V.quiz[n][0]).getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
   $("marks").innerHTML = "<g class=\"mk sel\"><circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"11\"/><text x=\"" + cx + "\" y=\"" + (cy + 4.5) + "\" text-anchor=\"middle\">" + (n + 1) + "</text></g>";
@@ -662,7 +662,9 @@ function fitSvg(){
   var ab = $("ctrl"), fixed = getComputedStyle(ab).position == "fixed";
   var topV = svg.getBoundingClientRect().top + window.scrollY;
   var bottomV = fixed ? ab.getBoundingClientRect().top + window.scrollY : window.innerHeight - ab.offsetHeight - 40;
-  svg.style.height = Math.max(150, bottomV - topV - 34) + "px";
+  /* hauteur = proportions exactes de la partie affichée (jamais plus), pour ne rien montrer d'une autre partie */
+  var vb = svg.getAttribute("viewBox").split(" ").map(Number), natural = svg.clientWidth * vb[3] / vb[2];
+  svg.style.height = Math.max(150, Math.min(natural, bottomV - topV - 34)) + "px";
 }
 
 function qProgress(){
