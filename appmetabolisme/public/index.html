@@ -344,7 +344,8 @@
   .wd:active:not(:disabled){transform:scale(.96)}
   .wd.good{background:var(--ok-soft);border-color:var(--ok)}
   .wd.bad{background:var(--ko-soft);border-color:var(--ko);color:var(--ink-3);animation:shake .35s}
-  .dg .mk{cursor:pointer}
+  .dg .mk:not(.sel) circle,.dg .mk:not(.sel) text{display:none}
+  .side:empty{display:none}
   .dg .mk rect{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:4 3}
   .dg .mk circle{fill:var(--ink-2)}
   .dg .mk text{fill:var(--surface);font-size:14px;font-weight:800}
@@ -431,6 +432,7 @@
     .toolbar{display:flex;margin-bottom:14px}
     .chips{flex-wrap:wrap;overflow:visible;margin:0 0 16px;padding:0;-webkit-mask-image:none;mask-image:none}
     .layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+    .layout:has(.side:empty){grid-template-columns:minmax(0,760px);justify-content:center}
     .stage{padding:22px 22px 18px}
     .svgbox svg{height:min(46vh,460px);max-height:none}
     .actionbar{position:static;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;padding:14px 0 0}
@@ -588,7 +590,7 @@ function renderVoie(){
   chipsHTML(items, V.k, "pickVoie");
   $("stage").innerHTML =
     "<div class=\"stage-head\"><h2>" + V.t + "</h2><span class=\"code\" id=\"qCount\"></span></div>" +
-    "<p class=\"consigne2\">Trouve le nom de chaque case numérotée.</p>" +
+    "<p class=\"consigne2\">Trouve le nom de la case numérotée.</p>" +
     "<div class=\"svgbox still\"><svg class=\"dg quiz\" id=\"dg\" viewBox=" + q(V.vb.join(" ")) + " preserveAspectRatio=\"xMidYMid meet\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=" + q("Schéma à compléter : " + V.t) + ">" + V.build() + "<g id=\"marks\"></g></svg></div>";
   qOrig = {};
   var mk = "";
@@ -600,8 +602,7 @@ function renderVoie(){
       "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"12\"/><text x=\"" + cx + "\" y=\"" + (cy + 5) + "\" text-anchor=\"middle\">" + (n + 1) + "</text></g>";
   }
   $("marks").innerHTML = mk;
-  $("marks").addEventListener("click", function(ev){ var g = ev.target.closest(".mk"); if (g) selectCase(+g.getAttribute("data-i")); });
-  renderVoieSide();
+  $("side").innerHTML = "";
   selectCase(0);
 }
 
@@ -648,9 +649,7 @@ function placeWord(i){
     var sc = $("score"); sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump");
     setTimeout(function(){
       qLock = false; if (mode != 0) return;
-      var next = -1;
-      for (var k = 1; k <= V.quiz.length; k++){ var c = (n + k) % V.quiz.length; if (qRes[c] === undefined){ next = c; break; } }
-      if (next < 0) endQuiz(); else selectCase(next);
+      if (n + 1 >= V.quiz.length) endQuiz(); else selectCase(n + 1);
     }, 600);
   } else {
     qTry[n] = (qTry[n] || 0) + 1; qBad[i] = 1; buzz([20, 40, 20]); renderWords();
@@ -661,9 +660,9 @@ function placeWord(i){
 function fitSvg(){
   var svg = $("dg"); if (!svg || mode != 0) return;
   var ab = $("ctrl"), fixed = getComputedStyle(ab).position == "fixed";
-  var top = svg.getBoundingClientRect().top + window.scrollY;
-  var bottom = fixed ? ab.getBoundingClientRect().top + window.scrollY : window.innerHeight * 0.92;
-  svg.style.maxHeight = Math.max(230, bottom - top - 10) + "px";
+  var topV = svg.getBoundingClientRect().top + window.scrollY - window.scrollY;
+  var below = fixed ? window.innerHeight - ab.getBoundingClientRect().top : ab.offsetHeight + 56;
+  svg.style.maxHeight = Math.max(230, window.innerHeight - topV - below - 10) + "px";
 }
 
 function qProgress(){
@@ -681,7 +680,7 @@ function endQuiz(){
   var nx = VOIES[(vi + 1) % VOIES.length].k;
   $("ctrl").innerHTML = "<div class=\"askbar\"><b>" + ok + " / " + V.quiz.length + "</b><span class=\"lab\">bonnes réponses du premier coup</span></div>" +
     "<div class=\"ab-row\"><button class=\"btn ghost grow\" onclick=\"startQuiz()\">↻ Recommencer</button><button class=\"btn grow\" onclick=\"pickVoie('" + nx + "')\">" + THEME_SHORT[nx] + " ▶</button></div>";
-  renderVoieSide(); syncBars(); fitSvg();
+  syncBars(); fitSvg();
 }
 
 function renderVoieSide(){
