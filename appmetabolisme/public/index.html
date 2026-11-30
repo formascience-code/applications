@@ -596,7 +596,7 @@ function renderVoie(){
   for (var n = 0; n < V.quiz.length; n++){
     var id = V.quiz[n][0], e = $(id), t = labelEl(e), b = e.getBBox();
     qOrig[id] = t.innerHTML; e.classList.add("qfut");
-    var w = Math.max(b.width + 8, 34), h = Math.max(b.height + 6, 26), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+    var w = Math.max(b.width + 8, 34), h = Math.max(b.height + 4, 20), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
     mk += "<g class=\"mk\" data-i=\"" + n + "\"><rect x=\"" + (cx - w / 2) + "\" y=\"" + (cy - h / 2) + "\" width=\"" + w + "\" height=\"" + h + "\" rx=\"9\"/>" +
       "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"12\"/><text x=\"" + cx + "\" y=\"" + (cy + 5) + "\" text-anchor=\"middle\">" + (n + 1) + "</text></g>";
   }
