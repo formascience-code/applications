@@ -121,10 +121,10 @@ function buildTransport(){
   /* GLUT des tissus (partie 2) : où ? (cartes avec le tissu dessiné) et quelle affinité ? (axe) */
   s += T(200, 440, "Les GLUT des tissus", null, {cls:"b", fs:15});
   var G = [
-    {n:"GLUT1", l:["Érythrocytes"], c:"#c97a72", soft:"#fbeeec", km:96},
-    {n:"GLUT2", l:["Foie", "Pancréas β"], c:"#b8924a", soft:"#f8f0df", km:344},
-    {n:"GLUT3", l:["Neurones"], c:"#6f8aa3", soft:"#ebf1f6", km:52},
-    {n:"GLUT4", l:["Muscle", "Adipocytes"], c:"#8d927f", soft:"#eff1ea", km:196}];
+    {n:"GLUT1", l:["Érythrocytes"], a:"Forte affinité", c:"#c97a72", soft:"#fbeeec", km:96},
+    {n:"GLUT2", l:["Foie", "Pancréas β"], a:"Faible affinité", c:"#b8924a", soft:"#f8f0df", km:344},
+    {n:"GLUT3", l:["Neurones"], a:"Très forte affinité", c:"#6f8aa3", soft:"#ebf1f6", km:52},
+    {n:"GLUT4", l:["Muscle", "Adipocytes"], a:"Affinité moyenne", c:"#a6ab99", soft:"#f1f3ec", km:196}];
   function tissue(i){
     var d = "";
     if (i == 0) d += ERY(-12, -8, -12) + ERY(12, 9, 16);
@@ -144,24 +144,26 @@ function buildTransport(){
     return d;
   }
   for (var i = 0; i < 4; i++){
-    var g = G[i], x0 = i % 2 ? 206 : 6, y0 = 456 + Math.floor(i / 2) * 128;
-    s += "<rect x=\"" + x0 + "\" y=\"" + y0 + "\" width=\"188\" height=\"118\" rx=\"16\" fill=\"" + g.soft + "\" stroke=\"" + g.c + "\" stroke-width=\"1.4\" stroke-opacity=\".55\"/>";
-    s += "<g transform=\"translate(" + (x0 + 46) + " " + (y0 + 59) + ") scale(1.2)\">" + tissue(i) + "</g>";
-    var tx = x0 + 96, n = g.l.length + (i == 3 ? 1 : 0), ty0 = y0 + 59 - (n * 17) / 2 - 2;
-    s += "<text" + at({id:"t-c" + i, x:tx, y:ty0, "text-anchor":"start", "class":"b", style:"font-size:18px"}) + ">" + g.n + "</text>";
-    for (var j = 0; j < g.l.length; j++) s += "<text" + at({x:tx, y:ty0 + 21 + j * 17, "text-anchor":"start", style:"font-size:13px"}) + ">" + g.l[j] + "</text>";
-    if (i == 3) s += "<text" + at({x:tx, y:ty0 + 21 + 2 * 17, "text-anchor":"start", "class":"b em", style:"font-size:10.5px"}) + ">insulino-dépendant</text>";
+    var g = G[i], x0 = i % 2 ? 206 : 6, y0 = 454 + Math.floor(i / 2) * 136;
+    s += "<rect x=\"" + x0 + "\" y=\"" + y0 + "\" width=\"188\" height=\"128\" rx=\"16\" fill=\"" + g.soft + "\" stroke=\"" + g.c + "\" stroke-width=\"1.4\" stroke-opacity=\".6\"/>";
+    s += "<g transform=\"translate(" + (x0 + 42) + " " + (y0 + 64) + ") scale(1.05)\">" + tissue(i) + "</g>";
+    var tx = x0 + 86, n = g.l.length + 1 + (i == 3 ? 1 : 0), ty0 = y0 + 64 - (n * 16 + 20) / 2 + 14;
+    s += "<text" + at({id:"t-c" + i, x:tx, y:ty0, "text-anchor":"start", "class":"b", style:"font-size:17px"}) + ">" + g.n + "</text>";
+    for (var j = 0; j < g.l.length; j++) s += "<text" + at({x:tx, y:ty0 + 20 + j * 16, "text-anchor":"start", style:"font-size:12.5px"}) + ">" + g.l[j] + "</text>";
+    var ya = ty0 + 20 + g.l.length * 16 + 2;
+    s += "<text" + at({x:tx, y:ya, "text-anchor":"start", "class":"b", style:"font-size:" + (g.a.length > 16 ? 10 : 11) + "px"}) + ">" + g.a + "</text>";
+    if (i == 3) s += "<text" + at({x:tx, y:ya + 15, "text-anchor":"start", "class":"b em", style:"font-size:10px"}) + ">insulinodépendant</text>";
   }
   /* axe de l'affinité pour le glucose */
-  var ay = 760;
-  s += T(200, 724, "Affinité pour le glucose", null, {cls:"b", fs:14});
+  var ay = 774;
+  s += T(200, 738, "Affinité pour le glucose", null, {cls:"b", fs:14});
   s += "<path d=\"M30 " + ay + " H370\" stroke=\"var(--line-strong)\" stroke-width=\"5\" stroke-linecap=\"round\"/>";
   s += "<path d=\"M20 " + ay + " l12 -7 v14 Z M380 " + ay + " l-12 -7 v14 Z\" fill=\"var(--line-strong)\"/>";
-  s += T(20, 790, "Forte · Km bas", null, {anchor:"start", fs:12.5, cls:"b"}) + T(380, 790, "Faible · Km élevé", null, {anchor:"end", fs:12.5, cls:"b"});
+  s += T(20, 804, "Forte · Km bas", null, {anchor:"start", fs:12.5, cls:"b"}) + T(380, 804, "Faible · Km élevé", null, {anchor:"end", fs:12.5, cls:"b"});
   for (i = 0; i < 4; i++){
     g = G[i];
     var mk = "<circle cx=\"" + g.km + "\" cy=\"" + ay + "\" r=\"8\" fill=\"" + g.c + "\" stroke=\"#fff\" stroke-width=\"2\"/>" +
-      "<text x=\"" + g.km + "\" y=\"" + (ay - 15) + "\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px;fill:" + g.c + "\">" + g.n + "</text>";
+      "<text x=\"" + g.km + "\" y=\"" + (ay - 15) + "\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px\">" + g.n + "</text>";
     s += i == 1 ? "<g id=\"t-p1\">" + mk + "</g>" : mk;
   }
   return s;
@@ -490,7 +492,7 @@ var QTYPE = {
 };
 
 var VOIES = [
- {k:"tr", t:"Transport des oses", vb:[0, 0, 400, 800], build:buildTransport, parts:[{vb:[0, 0, 400, 400]}, {vb:[0, 420, 400, 380]}], split:[7],
+ {k:"tr", t:"Transport des oses", vb:[0, 0, 400, 814], build:buildTransport, parts:[{vb:[0, 0, 400, 400]}, {vb:[0, 420, 400, 394]}], split:[7],
   quiz:[
    ["t-sglt", "tp", "SGLT1", null, "Transporteur couplé au Na⁺ ?"],
    ["t-glc", "met", "Glucose, galactose", ["Glucose, galactose", "Fructose", "Maltose", "Saccharose"], "Qui entre par SGLT1 ?"],
