@@ -417,9 +417,11 @@ function buildRegulation(){
    ===================================================================== */
 /* pièce d'ATP : nombre au centre */
 function COIN(cx, cy, r, id, n){
-  return "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"" + r + "\" class=\"bub\"/><circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"" + (r - 5) + "\" fill=\"none\" stroke=\"var(--atp)\" stroke-width=\"1\" stroke-dasharray=\"2 3\"/>" +
-    "<text" + at({id:id, x:cx, y:cy + 4, "text-anchor":"middle", "class":"b bubn", style:"font-size:" + (n.length > 3 ? 14 : 17) + "px"}) + ">" + n + "</text>" +
-    "<text" + at({x:cx, y:cy + r - 9, "text-anchor":"middle", "class":"mut", style:"font-size:9px"}) + ">ATP</text>";
+  /* étiquette rectangulaire : nombre + « ATP » (r ≥ 26 : grand format) */
+  var big = r >= 26, fs = big ? 19 : 16, h = big ? 38 : 30, nw = n.length * fs * 0.6 + 16, w = nw + (big ? 40 : 36), x = cx - w / 2;
+  return "<rect x=\"" + f1(x) + "\" y=\"" + f1(cy - h / 2) + "\" width=\"" + f1(w) + "\" height=\"" + h + "\" rx=\"" + (big ? 11 : 9) + "\" class=\"bub\"/>" +
+    "<text" + at({id:id, x:f1(x + nw / 2 + 2), y:f1(cy + fs * 0.35), "text-anchor":"middle", "class":"b bubn", style:"font-size:" + fs + "px"}) + ">" + n + "</text>" +
+    "<text" + at({x:f1(x + nw + 1), y:f1(cy + 4), "text-anchor":"start", "class":"b", style:"font-size:" + (big ? 12.5 : 11) + "px;fill:var(--atp-ink,#8a6d2f)"}) + ">ATP</text>";
 }
 /* chaîne de carbones */
 function CARB(x, y, n){ var s = "<path d=\"M" + x + " " + y + " H" + (x + (n - 1) * 14) + "\" stroke=\"var(--ink-3)\" stroke-width=\"2\"/>"; for (var i = 0; i < n; i++) s += "<circle cx=\"" + (x + i * 14) + "\" cy=\"" + y + "\" r=\"5.5\" class=\"carb\"/>"; return s; }
@@ -432,7 +434,7 @@ function buildBilan(){
   s += L("M70 86 V140", null) + T(80, 116, "Glycolyse", null, {fs:12, cls:"enz b", anchor:"start"});
   s += CARB(40, 158, 3) + CARB(40, 176, 3) + T(90, 172, "2 pyruvates", null, {cls:"b", fs:13, anchor:"start"});
   s += B(196, 98, "2 ATP", "atp", null, {id:"bb00", fs:12}) + B(212, 126, "2 NADH,H⁺", "nad", null, {id:"bb01", fs:12});
-  s += COIN(338, 110, 28, "bn0", "6–8") + T(338, 154, "avec les navettes", null, {fs:9.5, cls:"mut"});
+  s += COIN(338, 110, 22, "bn0", "6–8") + T(338, 140, "avec les navettes", null, {fs:9.5, cls:"mut"});
   /* fermentation lactique */
   s += L("M180 168 H244", null) + T(212, 160, "sans O₂", null, {fs:10.5, cls:"mut"}) + N("lacb", 284, 168, 76, "2 lactates", null, {h:26, fs:12});
   s += COIN(358, 206, 22, "bn5", "2");
@@ -455,17 +457,17 @@ function buildBilan(){
   /* 1. pyruvate → acétyl-CoA */
   s += row(r1, "Pyruvate → acétyl-CoA (×2)") + CARB(26, r1 + 20, 3) + L("M40 " + (r1 + 27) + " V" + (r1 + 37), null) + CARB(33, r1 + 46, 2);
   s += T(72, r1 + 49, "2 NADH,H⁺", null, {fs:14, anchor:"start", id:"bb10"}) + T(160, r1 + 49, "2 CO₂", null, {fs:14, anchor:"start", id:"bb11"});
-  s += COIN(356, r1 + 32, 25, "bn1", "6");
+  s += COIN(350, r1 + 22, 22, "bn1", "6");
   /* 2. cycle de Krebs */
   s += row(r2, "Cycle de Krebs (×2)") + CYCLE(40, r2 + 32, 16);
   s += T(72, r2 + 49, "6 NADH,H⁺", null, {fs:14, anchor:"start", id:"bb20"}) + T(154, r2 + 49, "2 FADH₂", null, {fs:14, anchor:"start", id:"bb21"}) + T(222, r2 + 49, "2 GTP", null, {fs:14, anchor:"start", id:"bb22"}) + T(276, r2 + 49, "4 CO₂", null, {fs:14, anchor:"start", id:"bb23"});
-  s += COIN(356, r2 + 32, 25, "bn2", "24");
+  s += COIN(350, r2 + 22, 22, "bn2", "24");
   /* 3. chaîne respiratoire (membrane interne + ATP synthase) */
   s += row(r3, "Chaîne respiratoire") + "<rect x=\"20\" y=\"" + (r3 + 22) + "\" width=\"40\" height=\"12\" rx=\"3\" fill=\"#fbf6ea\" stroke=\"#d7bf86\" stroke-width=\"1\"/>" +
     "<rect x=\"36\" y=\"" + (r3 + 19) + "\" width=\"8\" height=\"18\" rx=\"3\" fill=\"#efe7f3\" stroke=\"#aa8eb7\" stroke-width=\"1\"/><path d=\"M40 " + (r3 + 37) + " V" + (r3 + 42) + "\" stroke=\"#aa8eb7\" stroke-width=\"2\"/><circle cx=\"40\" cy=\"" + (r3 + 49) + "\" r=\"6\" fill=\"#efe7f3\" stroke=\"#aa8eb7\" stroke-width=\"1\"/>";
   s += T(72, r3 + 49, "NADH,H⁺ → 3 ATP", null, {fs:14, anchor:"start", id:"bb30"}) + T(206, r3 + 49, "FADH₂ → 2 ATP", null, {fs:14, anchor:"start", id:"bb31"});
   /* total */
-  s += COIN(200, 608, 28, "bn4", "36/38") + T(238, 613, "par glucose", null, {fs:14, cls:"b", anchor:"start"}) + T(162, 613, "+ 6 CO₂", null, {fs:13, cls:"mut", anchor:"end"});
+  s += COIN(200, 608, 28, "bn4", "36/38") + T(262, 613, "par glucose", null, {fs:14, cls:"b", anchor:"start"}) + T(138, 613, "+ 6 CO₂", null, {fs:13, cls:"mut", anchor:"end"});
   return s;
 }
 
