@@ -206,7 +206,10 @@ function buildGlycolyse(){
 function buildPyruvate(){
   /* vertical : cytosol en haut, membrane, matrice mitochondriale en bas */
   var s = "";
-  s += Z(0, 0, 400, 232, "z-cyto", 14) + Z(0, 244, 400, 216, "z-mito", 14) + Z(0, 232, 400, 12, "z-mem");
+  s += Z(0, 0, 400, 226, "z-cyto", 14) + Z(0, 254, 400, 206, "z-mito", 14);
+  /* membrane mitochondriale : bicouche lipidique épaisse */
+  s += "<rect x=\"0\" y=\"224\" width=\"400\" height=\"32\" fill=\"#fbf6ea\"/>";
+  for (var mx = 5; mx < 400; mx += 10) s += "<path d=\"M" + mx + " 233 V238 M" + mx + " 242 V247\" stroke=\"#e6d4a8\" stroke-width=\"1.2\"/><circle cx=\"" + mx + "\" cy=\"229\" r=\"4.6\" fill=\"#f1e3c4\" stroke=\"#d7bf86\" stroke-width=\".9\"/><circle cx=\"" + mx + "\" cy=\"251\" r=\"4.6\" fill=\"#f1e3c4\" stroke=\"#d7bf86\" stroke-width=\".9\"/>";
   s += ZL(12, 18, "CYTOSOL") + ZL(12, 452, "MITOCHONDRIE (matrice)");
   s += N("glc", 200, 36, 130, "Glucose", null, {fs:14}) + L("M200 52 V93", null) + T(208, 78, "glycolyse", null, {anchor:"start", fs:11.5, cls:"mut"});
   s += N("pyr", 200, 110, 150, "Pyruvate", null, {fs:15});
@@ -217,7 +220,7 @@ function buildPyruvate(){
   s += L("M250 124 L304 160", null, {two:true}) + T(288, 132, "ALAT", null, {anchor:"start", fs:13, cls:"enz b", id:"p-alat"});
   s += N("ala", 330, 176, 112, "Alanine", null, {fs:14});
   /* entrée dans la mitochondrie */
-  s += L("M200 126 V272", null) + TRP(200, 238, "#e9def0", "#aa8eb7", 0.62) + T(226, 242, "transporteur", null, {anchor:"start", fs:10.5, cls:"mut"});
+  s += TRP(200, 240, "#e9def0", "#aa8eb7", 1) + L("M200 126 V272", null) + T(240, 214, "transporteur", null, {anchor:"start", fs:11.5, cls:"mut"});
   /* PDH et pyruvate carboxylase */
   s += L("M192 276 L126 304", null) + T(14, 284, "Pyruvate DH", null, {anchor:"start", fs:13, cls:"enz b", id:"p-pdh"});
   s += L("M208 276 L274 304", null) + T(388, 276, ["Pyruvate", "carboxylase"], null, {anchor:"end", fs:12.5, cls:"enz b", id:"p-pc"});
