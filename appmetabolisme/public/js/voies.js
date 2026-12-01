@@ -285,9 +285,9 @@ function buildChaine(){
   /* complexes (protéines) */
   s += "<g id=\"c1\">" + BLOB(42, 140, 32, 52, "#e3e8dc", "#a6ab99") + "<text x=\"42\" y=\"147\" text-anchor=\"middle\" class=\"b\" style=\"font-size:20px\">I</text></g>";
   s += "<g id=\"c2\">" + BLOB(102, 162, 20, 26, "#f6efdf", "#c2a05a") + "<text x=\"102\" y=\"168\" text-anchor=\"middle\" class=\"b\" style=\"font-size:16px\">II</text></g>";
-  s += "<g id=\"cq\"><text x=\"141\" y=\"145\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px\">Q</text>" + HEX(141, 140, 13, "var(--gas-soft)", "var(--gas)") + "<text x=\"141\" y=\"145\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px\">Q</text></g>";
+  s += "<g id=\"cq\">" + HEX(141, 140, 13, "var(--gas-soft)", "var(--gas)") + "<text x=\"141\" y=\"145\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px\">Q</text></g>";
   s += "<g id=\"c3\">" + BLOB(192, 140, 30, 52, "#efe7f3", "#aa8eb7") + "<text x=\"192\" y=\"147\" text-anchor=\"middle\" class=\"b\" style=\"font-size:20px\">III</text></g>";
-  s += "<g id=\"cc\"><text x=\"242\" y=\"100\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px\">c</text><circle cx=\"242\" cy=\"96\" r=\"12\" fill=\"#f5dcd7\" stroke=\"#bd7b75\" stroke-width=\"1.6\"/><text x=\"242\" y=\"100.5\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px\">c</text></g>";
+  s += "<g id=\"cc\"><circle cx=\"242\" cy=\"96\" r=\"12\" fill=\"#f5dcd7\" stroke=\"#bd7b75\" stroke-width=\"1.6\"/><text x=\"242\" y=\"100.5\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px\">c</text></g>";
   s += "<g id=\"c4\">" + BLOB(290, 140, 30, 52, "#f5e1dc", "#bd7b75") + "<text x=\"290\" y=\"147\" text-anchor=\"middle\" class=\"b\" style=\"font-size:20px\">IV</text></g>";
   /* ATP synthase : F0 dans la membrane, tige, tête F1 (α3β3) */
   var hd = "";
