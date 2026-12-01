@@ -630,7 +630,9 @@ function selectCase(n){
     fitSvg();
   }
   /* seul le numéro de la question en cours apparaît */
-  var b = $(V.quiz[n][0]).getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+  var qe = $(V.quiz[n][0]), qr = qe.classList.contains("node") && qe.querySelector("rect");
+  /* pastille d'une molécule : centrer sur la boîte seule (sans le « 6 C » dessous) */
+  var b = (qr || qe).getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
   $("marks").innerHTML = "<g class=\"mk sel\"><circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"11\"/><text x=\"" + cx + "\" y=\"" + (cy + 4.5) + "\" text-anchor=\"middle\">" + (n + 1) + "</text></g>";
   renderWords(); qProgress();
 }
