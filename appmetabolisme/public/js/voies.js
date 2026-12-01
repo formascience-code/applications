@@ -118,16 +118,51 @@ function buildTransport(){
   s += L("M110 286 V328", null) + L("M276 285 V322", null) + L("M304 322 V286", null);
   s += T(268, 318, "3 Na⁺", null, {anchor:"end", fs:12, cls:"b"}) + T(312, 318, "2 K⁺", null, {anchor:"start", fs:12, cls:"b"});
   s += T(12, 392, "CAPILLAIRE SANGUIN → veine porte", null, {cls:"zl", fs:10, anchor:"start"});
-  /* GLUT des tissus (partie 2) */
-  s += T(200, 432, "Les GLUT des tissus", null, {cls:"b", fs:14});
-  var cards = [["GLUT1", "Érythrocytes", "Forte affinité"], ["GLUT2", "Foie, pancréas β", "Faible affinité"], ["GLUT3", "Neurones", "Forte affinité"], ["GLUT4", "Muscle, adipocytes", "Insulinodépendant"]];
+  /* GLUT des tissus (partie 2) : où ? (cartes avec le tissu dessiné) et quelle affinité ? (axe) */
+  s += T(200, 440, "Les GLUT des tissus", null, {cls:"b", fs:15});
+  var G = [
+    {n:"GLUT1", l:["Érythrocytes"], c:"#c97a72", soft:"#fbeeec", km:96},
+    {n:"GLUT2", l:["Foie", "Pancréas β"], c:"#b8924a", soft:"#f8f0df", km:344},
+    {n:"GLUT3", l:["Neurones"], c:"#6f8aa3", soft:"#ebf1f6", km:52},
+    {n:"GLUT4", l:["Muscle", "Adipocytes"], c:"#8d927f", soft:"#eff1ea", km:196}];
+  function tissue(i){
+    var d = "";
+    if (i == 0) d += ERY(-12, -8, -12) + ERY(12, 9, 16);
+    if (i == 1) d += "<path d=\"M-30 -8 C-18 -22 22 -20 30 -12 C26 2 4 18 -12 16 C-28 12 -34 0 -30 -8 Z\" fill=\"#c98a7a\" stroke=\"#9c5f52\" stroke-width=\"1.3\"/><path d=\"M2 -19 C0 -6 -2 6 -6 15\" stroke=\"#9c5f52\" stroke-width=\"1\" fill=\"none\" opacity=\".6\"/>" +
+      "<path d=\"M-6 24 C4 20 18 22 30 18\" stroke=\"#e3b98f\" stroke-width=\"6\" stroke-linecap=\"round\" fill=\"none\"/>";
+    if (i == 2){
+      var dn = ""; [[-30, -14], [-26, 12], [-8, -22], [6, 20], [-34, 0]].forEach(function(q){ dn += "M-8 0 L" + (-8 + q[0] * 0.7) + " " + (q[1] * 0.7) + " "; });
+      d += "<path d=\"" + dn + "M-8 0 C8 -2 18 6 32 4\" stroke=\"#6f8aa3\" stroke-width=\"2.2\" stroke-linecap=\"round\" fill=\"none\"/>" +
+        "<circle cx=\"-8\" cy=\"0\" r=\"9\" fill=\"#d6e1ea\" stroke=\"#6f8aa3\" stroke-width=\"1.5\"/><circle cx=\"-8\" cy=\"0\" r=\"3.2\" fill=\"#6f8aa3\"/>" +
+        "<path d=\"M32 4 l4 -4 M32 4 l4 4\" stroke=\"#6f8aa3\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>";
+    }
+    if (i == 3){
+      d += "<rect x=\"-32\" y=\"-20\" width=\"40\" height=\"26\" rx=\"8\" fill=\"#e2b8ae\" stroke=\"#a9746a\" stroke-width=\"1.3\"/>";
+      for (var k = 0; k < 5; k++) d += "<path d=\"M" + (-25 + k * 6.5) + " -18 V4\" stroke=\"#a9746a\" stroke-width=\"1\" opacity=\".55\"/>";
+      d += "<circle cx=\"20\" cy=\"-6\" r=\"10\" fill=\"#fbf1d8\" stroke=\"#c2a05a\" stroke-width=\"1.3\"/><circle cx=\"6\" cy=\"18\" r=\"9\" fill=\"#fbf1d8\" stroke=\"#c2a05a\" stroke-width=\"1.3\"/><circle cx=\"25\" cy=\"15\" r=\"7\" fill=\"#fbf1d8\" stroke=\"#c2a05a\" stroke-width=\"1.3\"/>";
+    }
+    return d;
+  }
   for (var i = 0; i < 4; i++){
-    var cx = i % 2 ? 296 : 104, y = 446 + Math.floor(i / 2) * 70, c = cards[i];
-    s += "<g class=\"gcard\"><rect" + at({x:cx - 90, y:y, width:180, height:62, rx:14}) + "/>";
-    s += TRP(cx - 62, y + 31, "#e9def0", "#aa8eb7", 0.42);
-    s += "<text" + at({id:"t-c" + i, x:cx + 14, y:y + 22, "text-anchor":"middle", "class":"b", style:"font-size:13px"}) + ">" + c[0] + "</text>";
-    s += "<text" + at({x:cx + 14, y:y + 38, "text-anchor":"middle", style:"font-size:9.5px", "class":"mut"}) + ">" + c[1] + "</text>";
-    s += "<text" + at({id:"t-p" + i, x:cx + 14, y:y + 52, "text-anchor":"middle", "class":"b em", style:"font-size:9.5px"}) + ">" + c[2] + "</text></g>";
+    var g = G[i], x0 = i % 2 ? 206 : 6, y0 = 456 + Math.floor(i / 2) * 128;
+    s += "<rect x=\"" + x0 + "\" y=\"" + y0 + "\" width=\"188\" height=\"118\" rx=\"16\" fill=\"" + g.soft + "\" stroke=\"" + g.c + "\" stroke-width=\"1.4\" stroke-opacity=\".55\"/>";
+    s += "<g transform=\"translate(" + (x0 + 46) + " " + (y0 + 59) + ") scale(1.2)\">" + tissue(i) + "</g>";
+    var tx = x0 + 96, n = g.l.length + (i == 3 ? 1 : 0), ty0 = y0 + 59 - (n * 17) / 2 - 2;
+    s += "<text" + at({id:"t-c" + i, x:tx, y:ty0, "text-anchor":"start", "class":"b", style:"font-size:18px"}) + ">" + g.n + "</text>";
+    for (var j = 0; j < g.l.length; j++) s += "<text" + at({x:tx, y:ty0 + 21 + j * 17, "text-anchor":"start", style:"font-size:13px"}) + ">" + g.l[j] + "</text>";
+    if (i == 3) s += "<text" + at({x:tx, y:ty0 + 21 + 2 * 17, "text-anchor":"start", "class":"b em", style:"font-size:10.5px"}) + ">insulino-dépendant</text>";
+  }
+  /* axe de l'affinité pour le glucose */
+  var ay = 760;
+  s += T(200, 724, "Affinité pour le glucose", null, {cls:"b", fs:14});
+  s += "<path d=\"M30 " + ay + " H370\" stroke=\"var(--line-strong)\" stroke-width=\"5\" stroke-linecap=\"round\"/>";
+  s += "<path d=\"M20 " + ay + " l12 -7 v14 Z M380 " + ay + " l-12 -7 v14 Z\" fill=\"var(--line-strong)\"/>";
+  s += T(20, 790, "Forte · Km bas", null, {anchor:"start", fs:12.5, cls:"b"}) + T(380, 790, "Faible · Km élevé", null, {anchor:"end", fs:12.5, cls:"b"});
+  for (i = 0; i < 4; i++){
+    g = G[i];
+    var mk = "<circle cx=\"" + g.km + "\" cy=\"" + ay + "\" r=\"8\" fill=\"" + g.c + "\" stroke=\"#fff\" stroke-width=\"2\"/>" +
+      "<text x=\"" + g.km + "\" y=\"" + (ay - 15) + "\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px;fill:" + g.c + "\">" + g.n + "</text>";
+    s += i == 1 ? "<g id=\"t-p1\">" + mk + "</g>" : mk;
   }
   return s;
 }
@@ -196,7 +231,7 @@ function buildPyruvate(){
 /* =====================================================================
    4. Cycle de Krebs (et schéma de l'annale 2023/24 Q6)
    ===================================================================== */
-var KC = 200, KR = 128, KANG = [-112.5, -67.5, -22.5, 22.5, 67.5, 112.5, 157.5, 202.5];
+var KC = 200, KR = 128, KANG = [-120, -60, -20, 20, 60, 120, 160, 200];
 var KN = [["Oxaloacétate", "4 C"], ["Citrate", "6 C"], ["Isocitrate", "6 C"], ["α-cétoglutarate", "5 C"], ["Succinyl-CoA", "4 C"], ["Succinate", "4 C"], ["Fumarate", "4 C"], ["Malate", "4 C"]];
 function KP(a, r){ var t = a * Math.PI / 180; return [KC + r * Math.cos(t), KC + r * Math.sin(t)]; }
 function f1(v){ return Math.round(v * 10) / 10; }
@@ -213,10 +248,10 @@ function buildKrebs(fig){
   for (i = 0; i < 8; i++){
     var p = KP(KANG[i], KR);
     if (fig && figLab[i]) s += N("k" + i, f1(p[0]), f1(p[1]), 40, figLab[i], null, {fs:15, cls:"numn"});
-    else s += N("k" + i, f1(p[0]), f1(p[1]), KN[i][0].length > 12 ? 98 : 84, KN[i][0], null, {fs:KN[i][0].length > 12 ? 11 : 12, h:28, sub:fig ? "" : KN[i][1]});
+    else s += N("k" + i, f1(p[0]), f1(p[1]), 98, KN[i][0], null, {fs:KN[i][0].length > 12 ? 12 : 13, h:30, sub:fig ? "" : KN[i][1]});
   }
   /* enzymes (à l'intérieur du cercle) */
-  var EZ = [[200, 124, "Citrate synthase", "middle"], [266, 150, "Aconitase", "end"], [270, 204, "Isocitrate DH", "middle"], [268, 264, ["α-cétoglutarate", "DH"], "end"], [200, 294, "Succinyl-CoA synthétase", "middle"], [130, 236, "Succinate DH", "start"], [124, 204, "Fumarase", "middle"], [136, 150, "Malate DH", "start"]];
+  var EZ = [[200, 124, "Citrate synthase", "middle"], [266, 150, "Aconitase", "end"], [270, 204, "Isocitrate DH", "middle"], [286, 274, ["α-cétoglutarate", "DH"], "end"], [200, 294, "Succinyl-CoA synthétase", "middle"], [134, 262, "Succinate DH", "start"], [124, 204, "Fumarase", "middle"], [136, 150, "Malate DH", "start"]];
   for (k = 0; k < 8; k++) s += T(EZ[k][0], EZ[k][1], EZ[k][2], null, {fs:10.5, anchor:EZ[k][3], cls:"enz", id:fig ? null : "ke" + (k + 1)});
   /* entrées / sorties */
   s += L("M200 26 V62", null) + B(200, 14, "Acétyl-CoA (2 C)", "sub", null) + T(208, 46, "CoA-SH", null, {anchor:"start", fs:10.5, cls:"mut"});
@@ -226,7 +261,7 @@ function buildKrebs(fig){
     s += B(52, 300, "FAD → FADH₂", "fad", null) + B(30, 200, "H₂O", "gas", null) + NUM(30, 98, "9") + NUM(62, 98, "10");
     return s;
   }
-  s += B(365, 186, "NADH,H⁺", "nad", null, {id:"kb3n"}) + B(365, 212, "CO₂", "gas", null, {id:"kb3c"});
+  s += B(370, 192, "NADH,H⁺", "nad", null, {id:"kb3n"}) + B(370, 216, "CO₂", "gas", null, {id:"kb3c"});
   s += B(350, 300, "NADH,H⁺", "nad", null, {id:"kb4n"}) + B(350, 326, "CO₂", "gas", null, {id:"kb4c"});
   s += B(200, 362, "GTP", "atp", null, {id:"kb5"}) + B(46, 300, "FADH₂", "fad", null, {id:"kb6"}) + B(30, 200, "H₂O", "gas", null, {id:"kb7"}) + B(48, 98, "NADH,H⁺", "nad", null, {id:"kb8"});
   return s;
@@ -327,8 +362,8 @@ function buildCoenzymes(){
     s += r.ic(92, cy, false) + r.ic(312, cy, true);
     s += L("M172 " + cy + " H228", null, {two:r.two}) + T(200, cy - 14, r.t, null, {fs:10.5, cls:"mut"});
     if (r.two) s += ELEC([[194, cy + 12], [206, cy + 12]]);
-    s += T(92, r.y + 84, r.a, null, {cls:"b", fs:14, id:"co" + i + "a"}) + T(312, r.y + 84, r.b, null, {cls:"b", fs:14, id:"co" + i + "b"});
-    s += N("ci" + i + "0", 108, r.y + 104, 176, r.c[0], null, {h:24, fs:12, cls:"inf"}) + N("ci" + i + "1", 294, r.y + 104, 176, r.c[1], null, {h:24, fs:i == 1 || i == 3 ? 11.5 : 12, cls:"inf"});
+    s += T(92, r.y + 84, r.a, null, {cls:"b", fs:12.5, id:"co" + i + "a"}) + T(312, r.y + 84, r.b, null, {cls:"b", fs:12.5, id:"co" + i + "b"});
+    s += N("ci" + i + "0", 92, r.y + 103, 136, r.c[0], null, {h:20, fs:10.5, cls:"inf"}) + N("ci" + i + "1", 312, r.y + 103, 136, r.c[1], null, {h:20, fs:10, cls:"inf"});
   }
   /* holoenzyme */
   s += apoIcon(76, 580, false) + T(150, 586, "+", null, {cls:"b", fs:22}) + HEX(200, 580, 13, "var(--nad-soft)", "var(--nad)") + T(250, 586, "=", null, {cls:"b", fs:22}) + apoIcon(318, 580, true);
@@ -344,10 +379,20 @@ function buildCoenzymes(){
 function buildRegulation(){
   /* vertical : les deux hormones en haut, la glycolyse et ses 3 enzymes en dessous ; flèches droites */
   var s = "";
-  s += T(200, 14, "PANCRÉAS · îlots de Langerhans", null, {cls:"zl", fs:10});
-  s += "<g class=\"box\"><rect" + at({x:10, y:24, width:182, height:108, rx:16}) + "/></g><g class=\"box\"><rect" + at({x:208, y:24, width:182, height:108, rx:16}) + "/></g>";
-  s += T(101, 48, "Cellules β", null, {cls:"b", fs:14, id:"rb"}) + N("ins", 101, 80, 140, "Insuline", null, {h:32, fs:14, cls:"hor-p"}) + T(101, 118, "hypoglycémiante", null, {fs:12.5, id:"rhypo"});
-  s += T(299, 48, "Cellules α", null, {cls:"b", fs:14, id:"ra"}) + N("gcg", 299, 80, 140, "Glucagon", null, {h:32, fs:14, cls:"hor-n"}) + T(299, 118, "hyperglycémiant", null, {fs:12.5, id:"rhyper"});
+  s += T(200, 14, "PANCRÉAS · îlot de Langerhans", null, {cls:"zl", fs:10});
+  s += "<rect x=\"6\" y=\"24\" width=\"388\" height=\"110\" rx=\"22\" fill=\"#faf6f1\" stroke=\"#e6dcd2\" stroke-width=\"1.2\"/>";
+  /* une cellule endocrine dessinée : membrane, noyau, granules de sécrétion */
+  function cell(cx, cy, fill, line, gr, grc){
+    var c = BLOB(cx, cy, 38, 35, fill, line);
+    c += "<ellipse cx=\"" + (cx - 8) + "\" cy=\"" + (cy + 2) + "\" rx=\"14\" ry=\"12\" fill=\"#fff\" fill-opacity=\".75\" stroke=\"" + line + "\" stroke-width=\"1.3\"/><circle cx=\"" + (cx - 5) + "\" cy=\"" + cy + "\" r=\"3.5\" fill=\"" + line + "\" opacity=\".7\"/>";
+    [[14, -18], [22, -3], [14, 13], [25, 12], [2, -23], [-21, -15], [-22, 17], [4, 23], [27, -12]].forEach(function(g){
+      c += "<circle cx=\"" + (cx + g[0]) + "\" cy=\"" + (cy + g[1]) + "\" r=\"4.2\" fill=\"#fff\" stroke=\"" + grc + "\" stroke-width=\".8\"/><circle cx=\"" + (cx + g[0]) + "\" cy=\"" + (cy + g[1]) + "\" r=\"2.3\" fill=\"" + gr + "\"/>";
+    });
+    return c;
+  }
+  s += cell(52, 80, "#eef0e8", "#8d927f", "#8d927f", "#a6ab99") + cell(250, 80, "#f6ebe6", "#b88f7e", "#b88f7e", "#c2a594");
+  s += T(148, 52, "Cellules β", null, {cls:"b", fs:14}) + N("ins", 148, 80, 90, "Insuline", null, {h:30, fs:13.5, cls:"hor-p"}) + T(148, 114, "hypoglycémiante", null, {fs:11.5, id:"rhypo"});
+  s += T(344, 52, "Cellules α", null, {cls:"b", fs:14}) + N("gcg", 344, 80, 90, "Glucagon", null, {h:30, fs:13.5, cls:"hor-n"}) + T(344, 114, "hyperglycémiant", null, {fs:11.5});
   /* glycolyse */
   var P = [["Glucose", 170], ["Glucose-6-P", 238], ["Fructose-6-P", 306], ["Fructose-1,6-bisP", 374], ["Phosphoénolpyruvate", 442], ["Pyruvate", 510]];
   for (var i = 0; i < P.length; i++) s += N("r" + i, 312, P[i][1], 158, P[i][0], null, {fs:P[i][0].length > 16 ? 12 : 13.5, h:30});
@@ -358,9 +403,9 @@ function buildRegulation(){
   s += N("epk", 128, 476, 140, "Pyruvate kinase", null, {h:32, fs:13.5, cls:"enzp"}) + T(128, 508, "+ F-1,6-bisP", null, {fs:12, cls:"pos"}) + T(128, 523, "− ATP", null, {fs:12, cls:"neg"});
   s += L("M200 204 H230", null, {cls:"conn"}) + L("M200 340 H230", null, {cls:"conn"}) + L("M200 476 H230", null, {cls:"conn"});
   /* insuline (+) : bus à gauche ; glucagon (−) : bus entre enzymes et voie */
-  s += "<path class=\"zone bus-p\" d=\"M40 132 V476\"/>" + L("M40 204 H54", null, {cls:"pos"}) + L("M40 340 H54", null, {cls:"pos"}) + L("M40 476 H54", null, {cls:"pos"});
+  s += "<path class=\"zone bus-p\" d=\"M40 116 V476\"/>" + L("M40 204 H54", null, {cls:"pos"}) + L("M40 340 H54", null, {cls:"pos"}) + L("M40 476 H54", null, {cls:"pos"});
   s += T(30, 160, "+", null, {cls:"b", fs:16});
-  s += "<path class=\"zone bus-n\" d=\"M299 132 V148 H216 V476\"/>" + L("M216 340 H202", null, {cls:"neg"}) + L("M216 476 H202", null, {cls:"neg"});
+  s += "<path class=\"zone bus-n\" d=\"M250 116 V148 H216 V476\"/>" + L("M216 340 H202", null, {cls:"neg"}) + L("M216 476 H202", null, {cls:"neg"});
   s += T(226, 160, "−", null, {cls:"b", fs:18, anchor:"start"});
   return s;
 }
@@ -437,7 +482,7 @@ var QTYPE = {
 };
 
 var VOIES = [
- {k:"tr", t:"Transport des oses", vb:[0, 0, 400, 590], build:buildTransport, parts:[{vb:[0, 0, 400, 400]}, {vb:[0, 414, 400, 172]}], split:[7],
+ {k:"tr", t:"Transport des oses", vb:[0, 0, 400, 800], build:buildTransport, parts:[{vb:[0, 0, 400, 400]}, {vb:[0, 420, 400, 380]}], split:[7],
   quiz:[
    ["t-sglt", "tp", "SGLT1", null, "Transporteur couplé au Na⁺ ?"],
    ["t-glc", "met", "Glucose, galactose", ["Glucose, galactose", "Fructose", "Maltose", "Saccharose"], "Qui entre par SGLT1 ?"],
@@ -446,8 +491,8 @@ var VOIES = [
    ["t-glut2", "tp", "GLUT2", null, "Sortie des oses vers le sang ?"],
    ["t-nak", "tp", "Na⁺/K⁺-ATPase", null, "Quelle pompe ?"],
    ["t-atp", "cof", "ATP → ADP", ["ATP → ADP", "ADP → ATP", "NADH → NAD⁺", "Aucun"], "Quelle énergie ?"],
-   ["t-c3", "tp", "GLUT4", null, "Muscle, tissu adipeux, insulinodépendant ?"],
-   ["t-p1", "num", "Faible affinité", ["Faible affinité", "Forte affinité", "Insulinodépendant", "Transport actif"], "GLUT2 : quelle affinité ?"]
+   ["t-c3", "tp", "GLUT4", null, "Muscle, adipocytes ?"],
+   ["t-p1", "tp", "GLUT2", ["GLUT1", "GLUT2", "GLUT3", "GLUT4"], "Affinité faible (Km élevé) ?"]
   ]},
  {k:"gly", t:"Glycolyse", vb:[0, 0, 380, 640], build:buildGlycolyse, parts:[{vb:[0, 4, 380, 304], hide:["gx6"]}, {vb:[0, 270, 380, 370], hide:["gx4", "gx4b", "ge4"]}], split:[6],
   extra:{enz:["Phosphoglucose isomérase", "Énolase", "Phosphoglycérate mutase", "Glycéraldéhyde-3-P DH", "Glucokinase", "Triose phosphate isomérase"]},
@@ -524,7 +569,6 @@ var VOIES = [
   ]},
  {k:"reg", t:"Régulation", vb:[0, 0, 400, 532], build:buildRegulation,
   quiz:[
-   ["rb", "num", "Cellules β", ["Cellules β", "Cellules α", "Hépatocytes", "Adipocytes"], "Quelles cellules ?"],
    ["ins", "hor", "Insuline"],
    ["rhypo", "num", "hypoglycémiante", ["hypoglycémiante", "hyperglycémiante"], "Effet sur la glycémie ?"],
    ["gcg", "hor", "Glucagon"],

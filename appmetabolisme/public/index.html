@@ -338,6 +338,8 @@
   .askbar b{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
   .dg .hit{fill:transparent;cursor:pointer;pointer-events:all}
   .dg .qfut{opacity:0}
+  .dg.v-kr .node.qfut,.dg.v-reg .node.qfut{opacity:1}
+  .dg.v-kr .node.qfut text:not(.sub),.dg.v-reg .node.qfut text{opacity:0}
   .dg .etrail{fill:none;stroke:var(--nad);stroke-width:2;stroke-dasharray:1 5;stroke-linecap:round}
   .dg .qcur{animation:pop .4s var(--ease);transform-box:fill-box;transform-origin:center}
   .svgbox.still{margin:4px -6px 0}
@@ -594,7 +596,7 @@ function renderVoie(){
   chipsHTML(items, V.k, "pickVoie");
   $("stage").innerHTML =
     "<div class=\"stage-head\"><h2>" + V.t + "</h2><span class=\"code\" id=\"qCount\"></span></div>" +
-    "<div class=\"svgbox still\"><svg class=\"dg quiz\" id=\"dg\" viewBox=" + q(V.vb.join(" ")) + " preserveAspectRatio=\"xMidYMid meet\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=" + q("Schéma à compléter : " + V.t) + ">" + V.build() + "<g id=\"marks\"></g></svg></div>";
+    "<div class=\"svgbox still\"><svg class=\"dg quiz v-" + V.k + "\" id=\"dg\" viewBox=" + q(V.vb.join(" ")) + " preserveAspectRatio=\"xMidYMid meet\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=" + q("Schéma à compléter : " + V.t) + ">" + V.build() + "<g id=\"marks\"></g></svg></div>";
   qOrig = {};
   for (var n = 0; n < V.quiz.length; n++){
     var id = V.quiz[n][0], e = $(id), t = labelEl(e);
@@ -673,7 +675,7 @@ function fitSvg(){
   /* hauteur = proportions exactes de la partie affichée (jamais plus), pour ne rien montrer d'une autre partie */
   var vb = svg.getAttribute("viewBox").split(" ").map(Number);
   /* pas d'agrandissement excessif sur grand écran : 1,35 fois la taille du dessin au plus */
-  var w = Math.min(svg.parentNode.clientWidth, vb[2] * 1.35); svg.style.width = w + "px";
+  var w = Math.min(svg.parentNode.clientWidth, vb[2] * 1.12); svg.style.width = w + "px";
   var natural = w * vb[3] / vb[2];
   svg.style.height = Math.max(150, Math.min(natural, bottomV - topV - 34)) + "px";
 }
