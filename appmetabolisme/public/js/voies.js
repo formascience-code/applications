@@ -324,7 +324,7 @@ function nadIcon(cx, cy, red){
 }
 /* FAD : cycle flavine (3 cycles) fixé sur son enzyme */
 function fadIcon(cx, cy, red){
-  var s = "<ellipse cx=\"" + cx + "\" cy=\"" + (cy + 4) + "\" rx=\"62\" ry=\"30\" fill=\"#efe8f2\" stroke=\"#b9a5c4\" stroke-width=\"1.4\"/>";
+  var s = "<ellipse cx=\"" + cx + "\" cy=\"" + (cy + 1) + "\" rx=\"58\" ry=\"24\" fill=\"#efe8f2\" stroke=\"#b9a5c4\" stroke-width=\"1.4\"/>";
   s += HEX(cx - 23, cy, 13, "var(--fad-soft)", "var(--fad)") + HEX(cx, cy, 13, "var(--fad-soft)", "var(--fad)") + HEX(cx + 23, cy, 13, "var(--fad-soft)", "var(--fad)");
   if (red) s += ELEC([[cx - 4, cy - 4], [cx + 5, cy + 5]]);
   return s;
@@ -364,8 +364,8 @@ function buildCoenzymes(){
     s += r.ic(92, cy, false) + r.ic(312, cy, true);
     s += L("M172 " + cy + " H228", null, {two:r.two}) + T(200, cy - 14, r.t, null, {fs:10.5, cls:"mut"});
     if (r.two) s += ELEC([[194, cy + 12], [206, cy + 12]]);
-    s += T(92, r.y + 84, r.a, null, {cls:"b", fs:12.5, id:"co" + i + "a"}) + T(312, r.y + 84, r.b, null, {cls:"b", fs:12.5, id:"co" + i + "b"});
-    s += N("ci" + i + "0", 92, r.y + 103, 136, r.c[0], null, {h:20, fs:10.5, cls:"inf"}) + N("ci" + i + "1", 312, r.y + 103, 136, r.c[1], null, {h:20, fs:10, cls:"inf"});
+    s += T(92, r.y + 89, r.a, null, {cls:"b", fs:12.5, id:"co" + i + "a"}) + T(312, r.y + 89, r.b, null, {cls:"b", fs:12.5, id:"co" + i + "b"});
+    s += N("ci" + i + "0", 92, r.y + 107, 136, r.c[0], null, {h:20, fs:10.5, cls:"inf"}) + N("ci" + i + "1", 312, r.y + 107, 136, r.c[1], null, {h:20, fs:10, cls:"inf"});
   }
   /* holoenzyme */
   s += apoIcon(76, 580, false) + T(150, 586, "+", null, {cls:"b", fs:22}) + HEX(200, 580, 13, "var(--nad-soft)", "var(--nad)") + T(250, 586, "=", null, {cls:"b", fs:22}) + apoIcon(318, 580, true);
