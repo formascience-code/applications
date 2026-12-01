@@ -2,7 +2,7 @@
    Tous les fichiers : réseau d'abord (les mises à jour arrivent tout de suite),
    cache en secours hors ligne.
    Incrémenter VERSION à chaque changement des fichiers listés dans SHELL. */
-var VERSION = "v27";
+var VERSION = "v29";
 var CACHE = "metabo-" + VERSION;
 var SHELL = [
   "/",

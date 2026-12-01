@@ -98,6 +98,10 @@
   .seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px;gap:2px}
   .seg button{flex:1;border:0;background:transparent;min-height:38px;padding:0 16px;border-radius:var(--r-pill);font-size:14px;font-weight:600;color:var(--ink-2);white-space:nowrap;transition:background .25s var(--ease),color .25s,box-shadow .25s}
   .seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+  .seg button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .seg .sic{display:inline-flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;background:var(--brand-soft);color:var(--ink-2)}
+  .seg .sic svg{width:16px;height:16px}
+  .seg button.on .sic{background:var(--brand);color:#fff}
 
   /* rangée de puces */
   .chips{position:relative;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;
@@ -357,6 +361,7 @@
   .side:empty{display:none}
   .dg .mk rect{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:4 3}
   .dg .mk circle{fill:var(--ink-2)}
+  .dg .mk text.mkq{fill:var(--atp);font-size:18px;font-weight:700}
   .dg .mk text{fill:var(--surface);font-size:14px;font-weight:800}
   .dg .mk.sel circle{fill:var(--atp)}
   .optcol{display:flex;flex-direction:column;gap:8px;max-width:560px;margin:0 auto}
@@ -490,9 +495,9 @@
 
   <div class="toolbar">
     <div class="seg" role="group" aria-label="Mode">
-      <button class="on" data-mode="0" onclick="setMode(0)">🧩 Schémas à compléter</button>
-      <button data-mode="1" onclick="setMode(1)">✎ QCM d’annales</button>
-      <button data-mode="2" onclick="setMode(2)">⚡ Vrai ou faux</button>
+      <button class="on" data-mode="0" onclick="setMode(0)"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="6" cy="19" r="2.2"/><path d="M8 6.2l7.8 4.6M15.8 13.2L8 17.8"/></svg></span>Schémas</button>
+      <button data-mode="1" onclick="setMode(1)"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8.5l1.5 1.5L12.5 7M8 15.5l1.5 1.5 3-3M15 9h1.5M15 16h1.5"/></svg></span>QCM</button>
+      <button data-mode="2" onclick="setMode(2)"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12.5l3.5 3.5L11.5 8"/><path d="M14 8l7 8M21 8l-7 8"/></svg></span>Vrai-Faux</button>
     </div>
   </div>
 
@@ -514,11 +519,11 @@
   </button>
   <button class="tab" data-mode="1" onclick="setMode(1)">
     <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8.5l1.5 1.5L12.5 7M8 15.5l1.5 1.5 3-3M15 9h1.5M15 16h1.5"/></svg></span>
-    Annales
+    QCM
   </button>
   <button class="tab" data-mode="2" onclick="setMode(2)">
-    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg></span>
-    Vrai/Faux
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12.5l3.5 3.5L11.5 8"/><path d="M14 8l7 8M21 8l-7 8"/></svg></span>
+    Vrai-Faux
   </button>
 </nav>
 
@@ -635,7 +640,16 @@ function selectCase(n){
   var qe = $(V.quiz[n][0]), qr = qe.classList.contains("node") && qe.querySelector("rect");
   /* pastille d'une molécule : centrer sur la boîte seule (sans le « 6 C » dessous) */
   var b = (qr || qe).getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
-  $("marks").innerHTML = "<g class=\"mk sel\"><circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"11\"/><text x=\"" + cx + "\" y=\"" + (cy + 4.5) + "\" text-anchor=\"middle\">" + (n + 1) + "</text></g>";
+  var mk = "";
+  /* réponse chiffrée (nombre d'ATP…) : un « ? » dans la case et le numéro de la question en coin,
+     pour ne pas confondre le numéro avec la réponse */
+  var box = qe.previousElementSibling;
+  if (/^[0-9–\/ ]+$/.test(V.quiz[n][2]) && box && box.tagName == "rect"){
+    var bb = box.getBBox();
+    mk += "<text class=\"mkq\" x=\"" + cx + "\" y=\"" + (cy + 6) + "\" text-anchor=\"middle\">?</text>";
+    cx = bb.x + 2; cy = bb.y + 2;
+  }
+  $("marks").innerHTML = "<g class=\"mk sel\">" + mk + "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"11\"/><text x=\"" + cx + "\" y=\"" + (cy + 4.5) + "\" text-anchor=\"middle\">" + (n + 1) + "</text></g>";
   renderWords(); qProgress();
 }
 
