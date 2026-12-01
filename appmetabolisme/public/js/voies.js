@@ -63,6 +63,25 @@ function ERY(cx, cy, rot){
   return "<g transform=\"translate(" + cx + " " + cy + ") rotate(" + (rot || 0) + ")\"><ellipse rx=\"19\" ry=\"9\" fill=\"url(#ery-g)\" stroke=\"#9f4b48\" stroke-width=\"1\"/><ellipse rx=\"8\" ry=\"3\" fill=\"#e9a49b\" opacity=\".8\"/></g>";
 }
 
+/* petit cycle (et non un simple cercle) : 3 arcs fléchés et des intermédiaires */
+function CYCLE(cx, cy, r){
+  var s = "";
+  for (var k = 0; k < 3; k++){
+    var d1 = k * 120 + 14, d2 = k * 120 + 96, a1 = d1 * Math.PI / 180, a2 = d2 * Math.PI / 180;
+    s += "<path d=\"M" + f1(cx + r * Math.cos(a1)) + " " + f1(cy + r * Math.sin(a1)) + " A" + r + " " + r + " 0 0 1 " + f1(cx + r * Math.cos(a2)) + " " + f1(cy + r * Math.sin(a2)) + "\" fill=\"none\" stroke=\"var(--brand)\" stroke-width=\"3\" stroke-linecap=\"round\"/>";
+    /* pointe de flèche tangente au bout de l'arc */
+    s += "<path d=\"M5 0 L-4 -4.5 L-4 4.5 Z\" fill=\"var(--brand)\" transform=\"translate(" + f1(cx + r * Math.cos(a2)) + " " + f1(cy + r * Math.sin(a2)) + ") rotate(" + (d2 + 90) + ")\"/>";
+    var am = (k * 120 + 110) * Math.PI / 180;
+    s += "<circle cx=\"" + f1(cx + r * Math.cos(am)) + "\" cy=\"" + f1(cy + r * Math.sin(am)) + "\" r=\"4\" fill=\"var(--surface)\" stroke=\"var(--ink-3)\" stroke-width=\"1.5\"/>";
+  }
+  return s;
+}
+/* protéine membranaire de forme organique */
+function BLOB(cx, cy, rx, ry, fill, line){
+  return "<path d=\"M" + (cx - rx) + " " + cy + " C" + (cx - rx) + " " + (cy - ry * 1.15) + " " + (cx + rx * 0.9) + " " + (cy - ry * 1.2) + " " + (cx + rx) + " " + (cy - ry * 0.1) +
+    " C" + (cx + rx * 1.08) + " " + (cy + ry * 1.05) + " " + (cx - rx * 0.85) + " " + (cy + ry * 1.18) + " " + (cx - rx) + " " + cy + " Z\" fill=\"" + fill + "\" stroke=\"" + line + "\" stroke-width=\"1.8\"/>";
+}
+
 /* =====================================================================
    1. Transport des oses
    ===================================================================== */
@@ -101,14 +120,14 @@ function buildTransport(){
   s += T(12, 392, "CAPILLAIRE SANGUIN → veine porte", null, {cls:"zl", fs:10, anchor:"start"});
   /* GLUT des tissus (partie 2) */
   s += T(200, 432, "Les GLUT des tissus", null, {cls:"b", fs:14});
-  var cards = [["GLUT1", "Érythrocytes", "Forte affinité"], ["GLUT2", "Foie, pancréas β", "Faible affinité"], ["GLUT3", "Neurones", "Forte affinité"], ["GLUT4", "Muscle, tissu adipeux", "Insulinodépendant"]];
+  var cards = [["GLUT1", "Érythrocytes", "Forte affinité"], ["GLUT2", "Foie, pancréas β", "Faible affinité"], ["GLUT3", "Neurones", "Forte affinité"], ["GLUT4", "Muscle, adipocytes", "Insulinodépendant"]];
   for (var i = 0; i < 4; i++){
     var cx = i % 2 ? 296 : 104, y = 446 + Math.floor(i / 2) * 70, c = cards[i];
     s += "<g class=\"gcard\"><rect" + at({x:cx - 90, y:y, width:180, height:62, rx:14}) + "/>";
     s += TRP(cx - 62, y + 31, "#e9def0", "#aa8eb7", 0.42);
-    s += "<text" + at({id:"t-c" + i, x:cx + 10, y:y + 22, "text-anchor":"middle", "class":"b", style:"font-size:14px"}) + ">" + c[0] + "</text>";
-    s += "<text" + at({x:cx + 10, y:y + 38, "text-anchor":"middle", style:"font-size:11px"}) + ">" + c[1] + "</text>";
-    s += "<text" + at({id:"t-p" + i, x:cx + 10, y:y + 53, "text-anchor":"middle", "class":"b em", style:"font-size:11px"}) + ">" + c[2] + "</text></g>";
+    s += "<text" + at({id:"t-c" + i, x:cx + 14, y:y + 22, "text-anchor":"middle", "class":"b", style:"font-size:13px"}) + ">" + c[0] + "</text>";
+    s += "<text" + at({x:cx + 14, y:y + 38, "text-anchor":"middle", style:"font-size:9.5px", "class":"mut"}) + ">" + c[1] + "</text>";
+    s += "<text" + at({id:"t-p" + i, x:cx + 14, y:y + 52, "text-anchor":"middle", "class":"b em", style:"font-size:9.5px"}) + ">" + c[2] + "</text></g>";
   }
   return s;
 }
@@ -161,7 +180,7 @@ function buildPyruvate(){
   s += L("M250 124 L304 160", null, {two:true}) + T(288, 132, "ALAT", null, {anchor:"start", fs:13, cls:"enz b", id:"p-alat"});
   s += N("ala", 330, 176, 112, "Alanine", null, {fs:14});
   /* entrée dans la mitochondrie */
-  s += L("M200 126 V272", null) + N("mpc", 200, 238, 44, "", null, {h:26, rx:8, cls:"tp"}) + T(228, 242, "transporteur", null, {anchor:"start", fs:10.5, cls:"mut"});
+  s += L("M200 126 V272", null) + TRP(200, 238, "#e9def0", "#aa8eb7", 0.62) + T(226, 242, "transporteur", null, {anchor:"start", fs:10.5, cls:"mut"});
   /* PDH et pyruvate carboxylase */
   s += L("M192 276 L126 304", null) + T(14, 284, "Pyruvate DH", null, {anchor:"start", fs:13, cls:"enz b", id:"p-pdh"});
   s += L("M208 276 L274 304", null) + T(388, 276, ["Pyruvate", "carboxylase"], null, {anchor:"end", fs:12.5, cls:"enz b", id:"p-pc"});
@@ -169,8 +188,8 @@ function buildPyruvate(){
   s += B(56, 358, "NADH,H⁺", "nad", null, {id:"p-nadh", fs:11.5}) + B(56, 384, "CO₂", "gas", null, {id:"p-co2", fs:11.5});
   s += B(338, 362, "CO₂ + ATP", "atp", null, {fs:11.5});
   /* cycle de Krebs */
-  s += L("M128 338 L178 398", null) + L("M272 338 L222 398", null);
-  s += "<g class=\"node krebsc\"><circle" + at({cx:200, cy:418, r:30}) + "/><text" + at({x:200, y:423, "text-anchor":"middle", style:"font-size:13px"}) + ">Krebs</text></g>";
+  s += L("M128 338 L174 390", null) + L("M272 338 L226 390", null);
+  s += CYCLE(200, 416, 31) + T(200, 420, "Krebs", null, {cls:"b", fs:11.5});
   return s;
 }
 
@@ -194,7 +213,7 @@ function buildKrebs(fig){
   for (i = 0; i < 8; i++){
     var p = KP(KANG[i], KR);
     if (fig && figLab[i]) s += N("k" + i, f1(p[0]), f1(p[1]), 40, figLab[i], null, {fs:15, cls:"numn"});
-    else s += N("k" + i, f1(p[0]), f1(p[1]), 98, KN[i][0], null, {fs:KN[i][0].length > 12 ? 12 : 13, h:30, sub:fig ? "" : KN[i][1]});
+    else s += N("k" + i, f1(p[0]), f1(p[1]), KN[i][0].length > 12 ? 98 : 84, KN[i][0], null, {fs:KN[i][0].length > 12 ? 11 : 12, h:28, sub:fig ? "" : KN[i][1]});
   }
   /* enzymes (à l'intérieur du cercle) */
   var EZ = [[200, 124, "Citrate synthase", "middle"], [266, 150, "Aconitase", "end"], [270, 204, "Isocitrate DH", "middle"], [268, 264, ["α-cétoglutarate", "DH"], "end"], [200, 294, "Succinyl-CoA synthétase", "middle"], [130, 236, "Succinate DH", "start"], [124, 204, "Fumarase", "middle"], [136, 150, "Malate DH", "start"]];
@@ -216,40 +235,39 @@ function buildKrebs(fig){
 /* =====================================================================
    5. Chaîne respiratoire et ATP synthase
    ===================================================================== */
-function cplx(id, x, y, w, h, lab, sub, s, shape){
-  var r = "<g" + at({"class":"node cplx", id:id}) + ">";
-  if (shape == "c") r += "<circle" + at({cx:x, cy:y, r:w}) + "/>";
-  else if (shape == "e") r += "<ellipse" + at({cx:x, cy:y, rx:w, ry:h}) + "/>";
-  else r += "<rect" + at({x:x, y:y, width:w, height:h, rx:12}) + "/>";
-  var cx = shape ? x : x + w / 2, cy = shape ? y : y + h / 2;
-  r += "<text" + at({x:cx, y:cy + (shape ? 5 : 6), "text-anchor":"middle", "class":"b", style:"font-size:" + (shape ? 14 : 20) + "px"}) + ">" + lab + "</text>";
-  return r + "</g>";
-}
 function buildChaine(){
-  var s = "";
-  s += Z(0, 0, 400, 110, "z-ims") + Z(0, 110, 400, 56, "z-mem2") + Z(0, 166, 400, 164, "z-mat");
-  s += "<path class=\"zone memline\" d=\"M0 114 H400 M0 162 H400\"/>";
+  var s = "", x;
+  s += Z(0, 0, 400, 110, "z-ims") + Z(0, 166, 400, 164, "z-mat");
+  /* bicouche lipidique */
+  s += "<rect x=\"0\" y=\"110\" width=\"400\" height=\"56\" fill=\"#fbf6ea\"/>";
+  for (x = 4; x < 400; x += 9) s += "<circle cx=\"" + x + "\" cy=\"114\" r=\"4\" fill=\"#f1e3c4\" stroke=\"#d7bf86\" stroke-width=\".8\"/><circle cx=\"" + x + "\" cy=\"162\" r=\"4\" fill=\"#f1e3c4\" stroke=\"#d7bf86\" stroke-width=\".8\"/><path d=\"M" + x + " 118 V134 M" + x + " 142 V158\" stroke=\"#e6d4a8\" stroke-width=\"1\"/>";
   s += ZL(10, 18, "ESPACE INTERMEMBRANAIRE") + ZL(10, 320, "MATRICE");
-  s += cplx("c1", 8, 88, 62, 100, "I");
-  s += cplx("c2", 78, 128, 44, 60, "II");
-  s += cplx("cq", 140, 138, 14, 11, "Q", "", null, "e");
-  s += cplx("c3", 160, 88, 58, 100, "III");
-  s += cplx("cc", 240, 96, 13, 0, "c", "", null, "c");
-  s += cplx("c4", 262, 88, 58, 100, "IV");
-  s += "<g" + at({"class":"node cplx atps", id:"catps"}) + "><rect" + at({x:340, y:102, width:36, height:70, rx:9}) + "/><rect" + at({x:352, y:172, width:12, height:22, rx:4}) + "/><ellipse" + at({cx:358, cy:218, rx:40, ry:26}) + "/><text" + at({x:358, y:222, "text-anchor":"middle", "class":"b", style:"font-size:10px"}) + ">ATP synthase</text></g>";
+  /* complexes (protéines) */
+  s += "<g id=\"c1\">" + BLOB(42, 140, 32, 52, "#e3e8dc", "#a6ab99") + "<text x=\"42\" y=\"147\" text-anchor=\"middle\" class=\"b\" style=\"font-size:20px\">I</text></g>";
+  s += "<g id=\"c2\">" + BLOB(102, 162, 20, 26, "#f6efdf", "#c2a05a") + "<text x=\"102\" y=\"168\" text-anchor=\"middle\" class=\"b\" style=\"font-size:16px\">II</text></g>";
+  s += "<g id=\"cq\"><text x=\"141\" y=\"145\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px\">Q</text>" + HEX(141, 140, 13, "var(--gas-soft)", "var(--gas)") + "<text x=\"141\" y=\"145\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px\">Q</text></g>";
+  s += "<g id=\"c3\">" + BLOB(192, 140, 30, 52, "#efe7f3", "#aa8eb7") + "<text x=\"192\" y=\"147\" text-anchor=\"middle\" class=\"b\" style=\"font-size:20px\">III</text></g>";
+  s += "<g id=\"cc\"><text x=\"242\" y=\"100\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px\">c</text><circle cx=\"242\" cy=\"96\" r=\"12\" fill=\"#f5dcd7\" stroke=\"#bd7b75\" stroke-width=\"1.6\"/><text x=\"242\" y=\"100.5\" text-anchor=\"middle\" class=\"b\" style=\"font-size:12px\">c</text></g>";
+  s += "<g id=\"c4\">" + BLOB(290, 140, 30, 52, "#f5e1dc", "#bd7b75") + "<text x=\"290\" y=\"147\" text-anchor=\"middle\" class=\"b\" style=\"font-size:20px\">IV</text></g>";
+  /* ATP synthase : F0 dans la membrane, tige, tête F1 (α3β3) */
+  var hd = "";
+  for (var k = 0; k < 6; k++){ var t = k * Math.PI / 3; hd += "<circle cx=\"" + f1(358 + 13 * Math.cos(t)) + "\" cy=\"" + f1(212 + 13 * Math.sin(t)) + "\" r=\"9\" fill=\"" + (k % 2 ? "#efe7f3" : "#e1d3ea") + "\" stroke=\"#aa8eb7\" stroke-width=\"1.3\"/>"; }
+  s += "<g id=\"catps\"><text x=\"358\" y=\"246\" text-anchor=\"middle\" class=\"b\" style=\"font-size:10px\">ATP synthase</text>" +
+    "<rect x=\"343\" y=\"114\" width=\"30\" height=\"50\" rx=\"9\" fill=\"#efe7f3\" stroke=\"#aa8eb7\" stroke-width=\"1.6\"/><path d=\"M351 120 V158 M358 120 V158 M365 120 V158\" stroke=\"#c9b6d4\" stroke-width=\"1.2\"/>" +
+    "<rect x=\"354\" y=\"164\" width=\"8\" height=\"30\" rx=\"3\" fill=\"#e1d3ea\" stroke=\"#aa8eb7\" stroke-width=\"1.2\"/>" + hd + "</g>";
   /* protons */
-  s += L("M39 86 V48", null, {cls:"hp"}) + T(39, 38, "4 H⁺", null, {cls:"b", fs:13, id:"h1"});
-  s += L("M189 86 V48", null, {cls:"hp"}) + T(189, 38, "4 H⁺", null, {cls:"b", fs:13, id:"h3"});
-  s += L("M291 86 V48", null, {cls:"hp"}) + T(291, 38, "2 H⁺", null, {cls:"b", fs:13, id:"h4"});
-  s += L("M358 44 V98", null, {cls:"hp"}) + T(358, 38, "H⁺", null, {cls:"b", fs:13});
-  /* électrons */
-  s += L("M70 140 L124 138", null, {cls:"ep"}) + L("M122 152 L130 146", null, {cls:"ep"}) + L("M154 138 L172 138", null, {cls:"ep"});
-  s += L("M218 100 L225 98", null, {cls:"ep"}) + L("M253 99 L268 108", null, {cls:"ep"});
+  s += L("M42 86 V50", null, {cls:"hp"}) + T(42, 40, "4 H⁺", null, {cls:"b", fs:13, id:"h1"});
+  s += L("M192 86 V50", null, {cls:"hp"}) + T(192, 40, "4 H⁺", null, {cls:"b", fs:13, id:"h3"});
+  s += L("M290 86 V50", null, {cls:"hp"}) + T(290, 40, "2 H⁺", null, {cls:"b", fs:13, id:"h4"});
+  s += L("M358 46 V110", null, {cls:"hp"}) + T(358, 38, "H⁺", null, {cls:"b", fs:13});
+  /* trajet des électrons : une seule courbe */
+  s += "<path class=\"etrail\" d=\"M58 128 C86 112 110 124 128 134 S168 150 180 126 C196 92 214 84 230 92 M254 100 C266 104 272 110 278 118\" marker-end=\"url(#mE)\"/>";
+  s += "<path class=\"etrail\" d=\"M110 152 C116 152 120 151 124 149\" marker-end=\"url(#mE)\"/>" + T(86, 108, "e⁻", null, {cls:"b", fs:11});
   /* matrice */
-  s += B(48, 212, "NADH → NAD⁺", "nad", null, {id:"cb-nad", fs:11.5});
-  s += B(112, 248, "FADH₂ → FAD", "fad", null, {id:"cb-fad", fs:11.5});
-  s += B(284, 212, "O₂ → H₂O", "gas", null, {id:"cb-o2", fs:11.5});
-  s += B(356, 266, "ADP → ATP", "atp", null, {id:"cb-atp", fs:11.5});
+  s += B(48, 222, "NADH → NAD⁺", "nad", null, {id:"cb-nad", fs:11.5});
+  s += B(108, 256, "FADH₂ → FAD", "fad", null, {id:"cb-fad", fs:11.5});
+  s += B(286, 222, "O₂ → H₂O", "gas", null, {id:"cb-o2", fs:11.5});
+  s += B(358, 272, "ADP → ATP", "atp", null, {id:"cb-atp", fs:11.5});
   return s;
 }
 

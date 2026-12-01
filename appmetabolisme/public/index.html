@@ -337,11 +337,11 @@
   .askbar .lab{font-size:13px;font-weight:650;color:var(--ink-3)}
   .askbar b{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
   .dg .hit{fill:transparent;cursor:pointer;pointer-events:all}
-  .dg .qfut > text:first-of-type,.dg text.qfut{opacity:0}
-  .dg .badge.qfut rect{fill:var(--surface);stroke-dasharray:3 3}
+  .dg .qfut{opacity:0}
+  .dg .etrail{fill:none;stroke:var(--nad);stroke-width:2;stroke-dasharray:1 5;stroke-linecap:round}
   .dg .qcur{animation:pop .4s var(--ease);transform-box:fill-box;transform-origin:center}
   .svgbox.still{margin:4px -6px 0}
-  .svgbox.still svg{max-height:none!important;min-height:0;width:100%}
+  .svgbox.still svg{max-height:none!important;min-height:0;width:100%;margin:0 auto}
   .consigne2{margin:6px 0 0;font-size:14px;color:var(--ink-2);font-weight:600}
   .askbar .casen{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--atp);color:#fff;font-size:15px;font-weight:800;margin-right:8px;vertical-align:2px}
   .words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px;margin:0 auto}
@@ -671,7 +671,10 @@ function fitSvg(){
   var topV = svg.getBoundingClientRect().top + window.scrollY;
   var bottomV = fixed ? ab.getBoundingClientRect().top + window.scrollY : window.innerHeight - ab.offsetHeight - 40;
   /* hauteur = proportions exactes de la partie affichée (jamais plus), pour ne rien montrer d'une autre partie */
-  var vb = svg.getAttribute("viewBox").split(" ").map(Number), natural = svg.clientWidth * vb[3] / vb[2];
+  var vb = svg.getAttribute("viewBox").split(" ").map(Number);
+  /* pas d'agrandissement excessif sur grand écran : 1,35 fois la taille du dessin au plus */
+  var w = Math.min(svg.parentNode.clientWidth, vb[2] * 1.35); svg.style.width = w + "px";
+  var natural = w * vb[3] / vb[2];
   svg.style.height = Math.max(150, Math.min(natural, bottomV - topV - 34)) + "px";
 }
 
