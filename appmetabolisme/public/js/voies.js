@@ -435,27 +435,35 @@ function buildBilan(){
   s += L("M180 168 H244", null) + T(212, 160, "sans O₂", null, {fs:10.5, cls:"mut"}) + N("lacb", 284, 168, 76, "2 lactates", null, {h:26, fs:12});
   s += COIN(358, 206, 22, "bn5", "2");
   s += T(70, 238, "↓ vers la mitochondrie", null, {fs:11, cls:"mut", anchor:"start"});
-  /* ---- partie 2 : mitochondrie ---- */
-  s += "<path d=\"M18 300 C18 272 60 264 200 264 C340 264 382 272 382 300 V494 C382 522 340 530 200 530 C60 530 18 522 18 494 Z\" fill=\"url(#mito-g)\" stroke=\"#c98a7a\" stroke-width=\"2.2\"/>";
-  s += "<path d=\"M28 304 C28 282 66 274 200 274 C334 274 372 282 372 304 V490 C372 512 334 520 200 520 C66 520 28 512 28 490 Z\" fill=\"none\" stroke=\"#d9a796\" stroke-width=\"1.2\"/>";
-  s += ZL(40, 296, "MITOCHONDRIE");
-  /* PDH */
-  s += CARB(46, 320, 3) + L("M68 330 V352", null) + CARB(46, 364, 2) + T(80, 368, "2 acétyl-CoA", null, {cls:"b", fs:12.5, anchor:"start"});
-  s += B(226, 324, "2 NADH,H⁺", "nad", null, {id:"bb10", fs:12}) + B(226, 352, "2 CO₂", "gas", null, {id:"bb11", fs:12});
-  s += COIN(336, 338, 24, "bn1", "6");
-  /* cycle de Krebs */
-  s += "<circle cx=\"70\" cy=\"426\" r=\"28\" fill=\"var(--surface)\" stroke=\"var(--brand)\" stroke-width=\"4\"/><path d=\"M93 410 l6 -9 l3 11 z\" fill=\"var(--brand)\"/>" + T(70, 424, "Krebs", null, {cls:"b", fs:11.5}) + T(70, 438, "×2", null, {cls:"b", fs:11.5});
-  s += B(156, 408, "6 NADH,H⁺", "nad", null, {id:"bb20", fs:12}) + B(238, 408, "2 FADH₂", "fad", null, {id:"bb21", fs:12});
-  s += B(146, 438, "2 GTP", "atp", null, {id:"bb22", fs:12}) + B(204, 438, "4 CO₂", "gas", null, {id:"bb23", fs:12});
-  s += COIN(336, 422, 26, "bn2", "24");
-  /* chaîne respiratoire (membrane interne avec les complexes) */
-  s += "<rect x=\"36\" y=\"460\" width=\"328\" height=\"16\" fill=\"var(--atp-soft)\" stroke=\"var(--atp)\" stroke-width=\"1\"/>";
-  var cols = ["#8fa589", "#c2a05a", "#a58cb1", "#bd7b75"];
-  for (var i = 0; i < 4; i++) s += "<ellipse cx=\"" + (70 + i * 34) + "\" cy=\"468\" rx=\"10\" ry=\"14\" fill=\"" + cols[i] + "\" opacity=\".85\"/>";
-  s += "<ellipse cx=\"230\" cy=\"468\" rx=\"9\" ry=\"14\" fill=\"#a58cb1\"/><circle cx=\"230\" cy=\"490\" r=\"8\" fill=\"#a58cb1\"/>";
-  s += B(118, 500, "NADH,H⁺ → 3 ATP", "nad", null, {id:"bb30", fs:11.5}) + B(286, 500, "FADH₂ → 2 ATP", "fad", null, {id:"bb31", fs:11.5});
+  /* ---- partie 2 : mitochondrie dessinée, puis les 3 étapes en lignes ---- */
+  var mx0 = 70, mx1 = 330, my0 = 268, my1 = 330, out = "#fdf7f3", line = "#cfa595";
+  s += "<rect x=\"" + mx0 + "\" y=\"" + my0 + "\" width=\"" + (mx1 - mx0) + "\" height=\"" + (my1 - my0) + "\" rx=\"31\" fill=\"" + out + "\" stroke=\"" + line + "\" stroke-width=\"1.5\"/>";
+  s += "<rect x=\"" + (mx0 + 6) + "\" y=\"" + (my0 + 6) + "\" width=\"" + (mx1 - mx0 - 12) + "\" height=\"" + (my1 - my0 - 12) + "\" rx=\"25\" fill=\"#f8ebe3\" stroke=\"" + line + "\" stroke-width=\"1.2\"/>";
+  /* crêtes : replis de la membrane interne */
+  for (var cx2 = mx0 + 34, k2 = 0; cx2 < mx1 - 30; cx2 += 24, k2++){
+    var top = k2 % 2 == 0, y0 = top ? my0 + 6 : my1 - 6, h = top ? 30 : -30;
+    s += "<path d=\"M" + (cx2 - 4) + " " + y0 + " V" + (y0 + h - (top ? 4 : -4)) + " A4 4 0 0 " + (top ? 0 : 1) + " " + (cx2 + 4) + " " + (y0 + h - (top ? 4 : -4)) + " V" + y0 + "\" fill=\"" + out + "\" stroke=\"" + line + "\" stroke-width=\"1.2\"/>";
+    s += "<path d=\"M" + (cx2 - 3.2) + " " + y0 + " H" + (cx2 + 3.2) + "\" stroke=\"" + out + "\" stroke-width=\"2.6\"/>";
+  }
+  s += T(200, 346, "MITOCHONDRIE", null, {cls:"zl", fs:10});
+  function row(y, title){
+    return "<rect x=\"8\" y=\"" + y + "\" width=\"384\" height=\"64\" rx=\"14\" fill=\"var(--surface)\" stroke=\"var(--line)\" stroke-width=\"1.2\"/>" + T(72, y + 25, title, null, {cls:"b", fs:15, anchor:"start"});
+  }
+  var r1 = 356, r2 = 428, r3 = 500;
+  /* 1. pyruvate → acétyl-CoA */
+  s += row(r1, "Pyruvate → acétyl-CoA (×2)") + CARB(26, r1 + 20, 3) + L("M40 " + (r1 + 27) + " V" + (r1 + 37), null) + CARB(33, r1 + 46, 2);
+  s += T(72, r1 + 49, "2 NADH,H⁺", null, {fs:14, anchor:"start", id:"bb10"}) + T(160, r1 + 49, "2 CO₂", null, {fs:14, anchor:"start", id:"bb11"});
+  s += COIN(356, r1 + 32, 25, "bn1", "6");
+  /* 2. cycle de Krebs */
+  s += row(r2, "Cycle de Krebs (×2)") + CYCLE(40, r2 + 32, 16);
+  s += T(72, r2 + 49, "6 NADH,H⁺", null, {fs:14, anchor:"start", id:"bb20"}) + T(154, r2 + 49, "2 FADH₂", null, {fs:14, anchor:"start", id:"bb21"}) + T(222, r2 + 49, "2 GTP", null, {fs:14, anchor:"start", id:"bb22"}) + T(276, r2 + 49, "4 CO₂", null, {fs:14, anchor:"start", id:"bb23"});
+  s += COIN(356, r2 + 32, 25, "bn2", "24");
+  /* 3. chaîne respiratoire (membrane interne + ATP synthase) */
+  s += row(r3, "Chaîne respiratoire") + "<rect x=\"20\" y=\"" + (r3 + 22) + "\" width=\"40\" height=\"12\" rx=\"3\" fill=\"#fbf6ea\" stroke=\"#d7bf86\" stroke-width=\"1\"/>" +
+    "<rect x=\"36\" y=\"" + (r3 + 19) + "\" width=\"8\" height=\"18\" rx=\"3\" fill=\"#efe7f3\" stroke=\"#aa8eb7\" stroke-width=\"1\"/><path d=\"M40 " + (r3 + 37) + " V" + (r3 + 42) + "\" stroke=\"#aa8eb7\" stroke-width=\"2\"/><circle cx=\"40\" cy=\"" + (r3 + 49) + "\" r=\"6\" fill=\"#efe7f3\" stroke=\"#aa8eb7\" stroke-width=\"1\"/>";
+  s += T(72, r3 + 49, "NADH,H⁺ → 3 ATP", null, {fs:14, anchor:"start", id:"bb30"}) + T(206, r3 + 49, "FADH₂ → 2 ATP", null, {fs:14, anchor:"start", id:"bb31"});
   /* total */
-  s += COIN(200, 566, 30, "bn4", "36/38") + T(244, 570, "par glucose", null, {fs:12, cls:"b", anchor:"start"}) + T(156, 570, "+ 6 CO₂", null, {fs:11.5, cls:"mut", anchor:"end"});
+  s += COIN(200, 608, 28, "bn4", "36/38") + T(238, 613, "par glucose", null, {fs:14, cls:"b", anchor:"start"}) + T(162, 613, "+ 6 CO₂", null, {fs:13, cls:"mut", anchor:"end"});
   return s;
 }
 
@@ -577,7 +585,7 @@ var VOIES = [
    ["rpfkn", "num", "− ATP · citrate", ["− ATP · citrate", "− AMP · F-2,6-bisP", "− insuline", "− glucose"], "Inhibiteurs de la PFK-1 ?"],
    ["epk", "enz", "Pyruvate kinase", ["Pyruvate kinase", "PFK-1", "Hexokinase", "Pyruvate DH"]]
   ]},
- {k:"bil", t:"Bilan énergétique", vb:[0, 0, 400, 600], build:buildBilan, parts:[{vb:[0, 2, 400, 252]}, {vb:[0, 258, 400, 342]}], split:[2],
+ {k:"bil", t:"Bilan énergétique", vb:[0, 0, 400, 642], build:buildBilan, parts:[{vb:[0, 2, 400, 252]}, {vb:[0, 260, 400, 382]}], split:[2],
   quiz:[
    ["bb00", "atp", "2 ATP", ["2 ATP", "4 ATP", "1 ATP", "0 ATP"], "Glycolyse : ATP nets ?"],
    ["bn0", "num", "6–8", ["6–8", "2", "4", "12"], "Glycolyse en aérobiose ?"],
